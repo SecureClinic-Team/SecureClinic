@@ -213,6 +213,12 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
         working-directory: backend
 
+      - name: Prepare application key
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+        working-directory: backend
+
       - name: Generate coverage report
         run: php artisan test --coverage-clover=coverage.xml
         working-directory: backend
