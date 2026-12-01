@@ -1,0 +1,42 @@
+{
+  "version": "2.6.2",
+  "release_version": "0.1.0",
+  "released_at": "",
+  "summary": {
+    "title": "\tSecureClinic - Threat Model V1",
+    "owner": "SecureClinic Team",
+    "description": "STRIDE threat modeling for SecureClinic web, mobile, REST API and PostgreSQL database.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [
+      {
+        "name": "Handache"
+      },
+      {
+        "name": "Imane"
+      },
+      {
+        "name": "Mouad"
+      },
+      {
+        "name": "Bachir"
+      }
+    ],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "STRIDE",
+        "diagramType": "STRIDE",
+        "placeholder": "New STRIDE diagram description",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.6.2",
+        "cells": [],
+        "description": "SecureClinic DFD V1"
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "\tSecureClinic Team",
+    "threatTop": 0
+  }
+}
