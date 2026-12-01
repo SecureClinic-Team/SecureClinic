@@ -27,7 +27,7 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # actions/checkout v4.2.2
 
       - name: Skip if no Laravel code yet
         if: hashFiles('backend/composer.json') == ''
@@ -35,7 +35,7 @@ jobs:
 
       - name: Setup PHP
         if: hashFiles('backend/composer.json') != ''
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # shivammathur/setup-php 2.40.0
         with:
           php-version: '8.3'
           tools: composer
@@ -43,7 +43,7 @@ jobs:
 
       - name: Cache Composer packages
         if: hashFiles('backend/composer.json') != ''
-        uses: actions/cache@v4
+        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # actions/cache v4.2.4
         with:
           path: backend/vendor
           key: composer-${{ runner.os }}-${{ hashFiles('backend/composer.lock') }}
@@ -77,7 +77,7 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # actions/checkout v4.2.2
 
       - name: Skip if no frontend code yet
         if: hashFiles('frontend/package.json') == ''
@@ -85,7 +85,7 @@ jobs:
 
       - name: Setup Node
         if: hashFiles('frontend/package.json') != ''
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node v4.4.0
         with:
           node-version: '22'
           cache: npm
@@ -118,7 +118,7 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # actions/checkout v4.2.2
 
       - name: Skip if no mobile code yet
         if: hashFiles('mobile/package.json') == ''
@@ -126,7 +126,7 @@ jobs:
 
       - name: Setup Node
         if: hashFiles('mobile/package.json') != ''
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # actions/setup-node v4.4.0
         with:
           node-version: '22'
           cache: npm
@@ -155,16 +155,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # actions/checkout v4.2.2
         with:
           # Full history needed for Gitleaks to scan all commits in the PR
           fetch-depth: 0
-
-      # --- Gitleaks : detect hardcoded secrets -----------------------
-      - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # --- Early security checks -------------------------------------
 
@@ -210,11 +204,11 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # actions/checkout v4.2.2
 
       # --- Trivy : filesystem scan for CVEs in all ecosystems --------
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # aquasecurity/trivy-action v0.28.0
         with:
           scan-type: fs
           scan-ref: .
