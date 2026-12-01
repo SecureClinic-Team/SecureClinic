@@ -159,3 +159,60 @@ jobs:
             -v "$PWD:/repo" \
             ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
             git /repo --log-opts="HEAD" --redact --exit-code 1
+
+  # ---------------------------------------------------------------
+  # P2 - DAST : OWASP ZAP baseline contre l'appli lancée par compose
+  # Ne jamais renommer ce job (exigé par le ruleset).
+  # ---------------------------------------------------------------
+  dast-zap:
+    name: dast-zap
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_URL: http://localhost:8080   # à confirmer avec Imane
+      HEALTH_PATH: /api/health         # à confirmer avec Bachir
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Skip if no compose file yet
+        if: hashFiles('docker-compose.yml', 'compose.yml') == ''
+        run: echo "::notice::compose file not found - DAST job skipped"
+
+      - name: Start the application
+        if: hashFiles('docker-compose.yml', 'compose.yml') != ''
+        run: docker compose up -d --build
+
+      - name: Wait for the application
+        if: hashFiles('docker-compose.yml', 'compose.yml') != ''
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fs "$APP_URL$HEALTH_PATH" > /dev/null; then
+              echo "Application ready"; exit 0
+            fi
+            sleep 5
+          done
+          echo "Application did not start"
+          docker compose logs
+          exit 1
+
+      - name: ZAP baseline scan
+        if: hashFiles('docker-compose.yml', 'compose.yml') != ''
+        run: |
+          mkdir -p zap-out && chmod 777 zap-out
+          cp zap/rules.tsv zap-out/rules.tsv
+          docker run --rm --network host \
+            -v "$PWD/zap-out:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+            -t "$APP_URL" -c rules.tsv -I \
+            -r zap-report.html -J zap-report.json -w zap-report.md
+
+      - name: Upload ZAP report
+        if: always() && hashFiles('docker-compose.yml', 'compose.yml') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2 
+        with:
+          name: zap-report
+          path: zap-out/zap-report.*
+
+      - name: Stop the application
+        if: always() && hashFiles('docker-compose.yml', 'compose.yml') != ''
+        run: docker compose down -v
