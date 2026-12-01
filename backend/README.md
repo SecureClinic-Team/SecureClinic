@@ -44,6 +44,9 @@ Les dossiers ne contiennent que des données fictives de démonstration. Ne pas 
 
 ```powershell
 php artisan test
+composer analyse
 ```
 
-Les tests utilisent SQLite en mémoire et vérifient l'authentification, la validation des entrées et l'isolation des dossiers entre utilisateurs.
+Les tests utilisent SQLite en mémoire et vérifient l'authentification, la validation des entrées et l'isolation des dossiers entre utilisateurs. Larastan analyse statiquement les fichiers PHP de `app/`; il ne nécessite pas que l'application ou PostgreSQL soit démarré.
+
+Le job SonarQube de la CI utilise les variables de dépôt `SONAR_HOST_URL` et `SONAR_PROJECT_KEY`, ainsi que le secret `SONAR_TOKEN`. L'instance doit être accessible par les runners GitHub et avoir un quality gate configuré.
