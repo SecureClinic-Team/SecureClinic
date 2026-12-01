@@ -36,8 +36,6 @@
         "version": "2.6.2",
         "cells": [
           {
-            "id": "6fc2f380-f22e-447a-80d4-821452aa972c",
-            "shape": "trust-boundary-box",
             "position": {
               "x": 210,
               "y": 335
@@ -46,25 +44,36 @@
               "width": 290,
               "height": 365
             },
-            "zIndex": 0,
             "attrs": {
               "body": {
-                "stroke": "#b91c1c",
                 "strokeDasharray": "5 5",
-                "fill": "none"
+                "fill": "none",
+                "stroke": "#b91c1c"
               },
               "label": {
                 "text": "Server trust boundary"
               }
             },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": 0,
+            "id": "6fc2f380-f22e-447a-80d4-821452aa972c",
             "data": {
-              "type": "tm.Boundary",
+              "type": "tm.BoundaryBox",
               "name": "Server trust boundary",
               "description": "Separates untrusted clients from server-side services.",
               "isTrustBoundary": true,
               "outOfScope": false,
               "hasOpenThreats": false,
-              "threats": []
+              "threats": [],
+              "containedElements": [
+                "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
+                "529f8661-eed9-4b36-af35-688225f478b3"
+              ],
+              "crossingFlows": [
+                "572f72de-950a-446b-a110-14a976236730",
+                "61ad6867-163b-47dc-bfcc-33090bd8c7a6"
+              ]
             }
           },
           {
@@ -88,6 +97,7 @@
             },
             "visible": true,
             "shape": "actor",
+            "zIndex": 2,
             "ports": {
               "groups": {
                 "top": {
@@ -171,7 +181,6 @@
               ]
             },
             "id": "5a4369a7-3a0a-4f89-af3b-a30789d14369",
-            "zIndex": 2,
             "data": {
               "type": "tm.Actor",
               "name": "Patient",
@@ -217,6 +226,7 @@
             },
             "visible": true,
             "shape": "actor",
+            "zIndex": 2,
             "ports": {
               "groups": {
                 "top": {
@@ -300,7 +310,6 @@
               ]
             },
             "id": "c303179b-7343-42b7-b842-52ffd1186a73",
-            "zIndex": 2,
             "data": {
               "type": "tm.Actor",
               "name": "Doctor",
@@ -334,6 +343,7 @@
             },
             "visible": true,
             "shape": "actor",
+            "zIndex": 2,
             "ports": {
               "groups": {
                 "top": {
@@ -417,7 +427,6 @@
               ]
             },
             "id": "42c92395-7c2f-4295-9dd0-2ea51dba62d8",
-            "zIndex": 2,
             "data": {
               "type": "tm.Actor",
               "name": "Admin",
@@ -433,16 +442,19 @@
           {
             "position": {
               "x": 100,
-              "y": 190
+              "y": 190.00000000000023
             },
             "size": {
-              "width": 160,
-              "height": 85
+              "width": 180,
+              "height": 100
             },
             "attrs": {
+              "text": {
+                "text": "React Web App"
+              },
               "body": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               },
               "label": {
@@ -451,6 +463,7 @@
             },
             "visible": true,
             "shape": "process",
+            "zIndex": 2,
             "ports": {
               "groups": {
                 "top": {
@@ -534,7 +547,6 @@
               ]
             },
             "id": "93b39a11-8fd0-4c9b-ba01-197674741e74",
-            "zIndex": 2,
             "data": {
               "type": "tm.Process",
               "name": "React Web App",
@@ -565,16 +577,19 @@
           {
             "position": {
               "x": 430,
-              "y": 190
+              "y": 175
             },
             "size": {
-              "width": 160,
-              "height": 85
+              "width": 200,
+              "height": 100
             },
             "attrs": {
+              "text": {
+                "text": "Expo Mobile App"
+              },
               "body": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               },
               "label": {
@@ -583,6 +598,7 @@
             },
             "visible": true,
             "shape": "process",
+            "zIndex": 2,
             "ports": {
               "groups": {
                 "top": {
@@ -666,7 +682,6 @@
               ]
             },
             "id": "9646a5bc-d7cd-4387-a0ae-a4e3bd17cddc",
-            "zIndex": 2,
             "data": {
               "type": "tm.Process",
               "name": "Expo Mobile App",
@@ -715,6 +730,7 @@
             },
             "visible": true,
             "shape": "process",
+            "zIndex": 2,
             "ports": {
               "groups": {
                 "top": {
@@ -798,7 +814,6 @@
               ]
             },
             "id": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
-            "zIndex": 2,
             "data": {
               "type": "tm.Process",
               "name": "Laravel REST API",
@@ -869,12 +884,17 @@
               "height": 60
             },
             "attrs": {
+              "text": {
+                "text": "PostgreSQL"
+              },
               "topLine": {
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               },
               "bottomLine": {
-                "strokeWidth": 1.5,
+                "stroke": "red",
+                "strokeWidth": 2.5,
                 "strokeDasharray": null
               },
               "label": {
@@ -883,6 +903,7 @@
             },
             "visible": true,
             "shape": "store",
+            "zIndex": 2,
             "ports": {
               "groups": {
                 "top": {
@@ -966,7 +987,6 @@
               ]
             },
             "id": "529f8661-eed9-4b36-af35-688225f478b3",
-            "zIndex": 2,
             "data": {
               "type": "tm.Store",
               "name": "PostgreSQL",
@@ -996,9 +1016,43 @@
             }
           },
           {
-            "id": "150c7932-b381-4b84-8a41-6e58b8293625",
             "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
             "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Login / records",
+              "description": "Planned data flow; protocol and controls to verify.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "User interaction",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "Login / records"
+            ],
+            "id": "150c7932-b381-4b84-8a41-6e58b8293625",
             "source": {
               "cell": "5a4369a7-3a0a-4f89-af3b-a30789d14369",
               "port": "ded6a610-148d-43c5-8db4-acfc0f675bb3"
@@ -1007,25 +1061,27 @@
               "cell": "93b39a11-8fd0-4c9b-ba01-197674741e74",
               "port": "d6f4937d-ec91-4f4a-9fc0-69c666b65f76"
             },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
             "attrs": {
               "line": {
                 "stroke": "#333333",
-                "strokeWidth": 1.5,
                 "targetMarker": {
-                  "name": "classic",
+                  "name": "block",
                   "size": 8
-                }
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
               }
             },
-            "labels": [
-              {
-                "attrs": {
-                  "label": {
-                    "text": "Login / records"
-                  }
-                }
-              }
-            ],
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
             "data": {
               "type": "tm.Flow",
               "name": "Login / records",
@@ -1038,13 +1094,13 @@
               "isEncrypted": false,
               "isPublicNetwork": true,
               "protocol": "User interaction",
-              "threats": []
-            }
-          },
-          {
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "Login / records"
+            ],
             "id": "07f91a1e-ffd8-483a-b394-8c047b5bf115",
-            "shape": "flow",
-            "zIndex": 3,
             "source": {
               "cell": "5a4369a7-3a0a-4f89-af3b-a30789d14369",
               "port": "e487645e-cfff-4960-a6f7-8fdc42ba4b43"
@@ -1052,72 +1108,27 @@
             "target": {
               "cell": "9646a5bc-d7cd-4387-a0ae-a4e3bd17cddc",
               "port": "a3e81262-2902-41e6-9e30-80442aa0b75d"
-            },
-            "attrs": {
-              "line": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
-                "targetMarker": {
-                  "name": "classic",
-                  "size": 8
-                }
-              }
-            },
-            "labels": [
-              {
-                "attrs": {
-                  "label": {
-                    "text": "Login / records"
-                  }
-                }
-              }
-            ],
-            "data": {
-              "type": "tm.Flow",
-              "name": "Login / records",
-              "description": "Planned data flow; protocol and controls to verify.",
-              "outOfScope": false,
-              "isTrustBoundary": false,
-              "reasonOutOfScope": "",
-              "hasOpenThreats": false,
-              "isBidirectional": true,
-              "isEncrypted": false,
-              "isPublicNetwork": true,
-              "protocol": "User interaction",
-              "threats": []
             }
           },
           {
-            "id": "9bb8b0a5-61e5-4869-aaa3-5fa3e8691718",
             "shape": "flow",
-            "zIndex": 3,
-            "source": {
-              "cell": "c303179b-7343-42b7-b842-52ffd1186a73",
-              "port": "337aa5ca-d5c6-4def-93bf-cbf1f80685ec"
-            },
-            "target": {
-              "cell": "93b39a11-8fd0-4c9b-ba01-197674741e74",
-              "port": "d6f4937d-ec91-4f4a-9fc0-69c666b65f76"
-            },
             "attrs": {
               "line": {
                 "stroke": "#333333",
-                "strokeWidth": 1.5,
                 "targetMarker": {
-                  "name": "classic",
+                  "name": "block",
                   "size": 8
-                }
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
               }
             },
-            "labels": [
-              {
-                "attrs": {
-                  "label": {
-                    "text": "Clinical access"
-                  }
-                }
-              }
-            ],
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
             "data": {
               "type": "tm.Flow",
               "name": "Clinical access",
@@ -1130,40 +1141,43 @@
               "isEncrypted": false,
               "isPublicNetwork": true,
               "protocol": "User interaction",
-              "threats": []
-            }
-          },
-          {
-            "id": "1bfb48aa-cfe6-4e78-99de-1a5b7e713d1a",
-            "shape": "flow",
-            "zIndex": 3,
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "Clinical access"
+            ],
+            "id": "9bb8b0a5-61e5-4869-aaa3-5fa3e8691718",
             "source": {
-              "cell": "42c92395-7c2f-4295-9dd0-2ea51dba62d8",
-              "port": "109836d8-3e45-4a46-b320-1f41f1efc4b4"
+              "cell": "c303179b-7343-42b7-b842-52ffd1186a73",
+              "port": "337aa5ca-d5c6-4def-93bf-cbf1f80685ec"
             },
             "target": {
               "cell": "93b39a11-8fd0-4c9b-ba01-197674741e74",
               "port": "d6f4937d-ec91-4f4a-9fc0-69c666b65f76"
             },
+            "vertices": [
+              {
+                "x": 230,
+                "y": 120
+              }
+            ]
+          },
+          {
+            "shape": "flow",
             "attrs": {
               "line": {
                 "stroke": "#333333",
-                "strokeWidth": 1.5,
                 "targetMarker": {
                   "name": "classic",
                   "size": 8
                 }
               }
             },
-            "labels": [
-              {
-                "attrs": {
-                  "label": {
-                    "text": "Administration"
-                  }
-                }
-              }
-            ],
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
             "data": {
               "type": "tm.Flow",
               "name": "Administration",
@@ -1176,40 +1190,49 @@
               "isEncrypted": false,
               "isPublicNetwork": true,
               "protocol": "User interaction",
-              "threats": []
-            }
-          },
-          {
-            "id": "572f72de-950a-446b-a110-14a976236730",
-            "shape": "flow",
-            "zIndex": 3,
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "Administration"
+                  }
+                }
+              }
+            ],
+            "id": "1bfb48aa-cfe6-4e78-99de-1a5b7e713d1a",
             "source": {
-              "cell": "93b39a11-8fd0-4c9b-ba01-197674741e74",
-              "port": "c66023dc-396f-4225-aaa7-57de53b74920"
+              "cell": "42c92395-7c2f-4295-9dd0-2ea51dba62d8",
+              "port": "109836d8-3e45-4a46-b320-1f41f1efc4b4"
             },
             "target": {
-              "cell": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
-              "port": "899cee9c-4965-4050-b14d-9ae74bb06d01"
+              "cell": "93b39a11-8fd0-4c9b-ba01-197674741e74",
+              "port": "d6f4937d-ec91-4f4a-9fc0-69c666b65f76"
             },
+            "vertices": [
+              {
+                "x": 410,
+                "y": 160
+              }
+            ]
+          },
+          {
+            "shape": "flow",
             "attrs": {
               "line": {
                 "stroke": "#333333",
-                "strokeWidth": 1.5,
                 "targetMarker": {
                   "name": "classic",
                   "size": 8
                 }
               }
             },
-            "labels": [
-              {
-                "attrs": {
-                  "label": {
-                    "text": "HTTPS / JSON"
-                  }
-                }
-              }
-            ],
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
             "data": {
               "type": "tm.Flow",
               "name": "HTTPS / JSON",
@@ -1234,30 +1257,10 @@
                   "modelType": "STRIDE",
                   "number": 9
                 }
+              ],
+              "trustBoundaryIds": [
+                "6fc2f380-f22e-447a-80d4-821452aa972c"
               ]
-            }
-          },
-          {
-            "id": "61ad6867-163b-47dc-bfcc-33090bd8c7a6",
-            "shape": "flow",
-            "zIndex": 3,
-            "source": {
-              "cell": "9646a5bc-d7cd-4387-a0ae-a4e3bd17cddc",
-              "port": "50a28f73-97db-45f6-927b-d2b8903bdb0d"
-            },
-            "target": {
-              "cell": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
-              "port": "899cee9c-4965-4050-b14d-9ae74bb06d01"
-            },
-            "attrs": {
-              "line": {
-                "stroke": "#333333",
-                "strokeWidth": 1.5,
-                "targetMarker": {
-                  "name": "classic",
-                  "size": 8
-                }
-              }
             },
             "labels": [
               {
@@ -1268,6 +1271,37 @@
                 }
               }
             ],
+            "id": "572f72de-950a-446b-a110-14a976236730",
+            "source": {
+              "cell": "93b39a11-8fd0-4c9b-ba01-197674741e74",
+              "port": "c66023dc-396f-4225-aaa7-57de53b74920"
+            },
+            "target": {
+              "cell": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
+              "port": "899cee9c-4965-4050-b14d-9ae74bb06d01"
+            },
+            "vertices": [
+              {
+                "x": 270,
+                "y": 330
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "classic",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
             "data": {
               "type": "tm.Flow",
               "name": "HTTPS / JSON",
@@ -1280,40 +1314,45 @@
               "isEncrypted": false,
               "isPublicNetwork": true,
               "protocol": "HTTPS (planned)",
-              "threats": []
+              "threats": [],
+              "trustBoundaryIds": [
+                "6fc2f380-f22e-447a-80d4-821452aa972c"
+              ]
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "HTTPS / JSON"
+                  }
+                }
+              }
+            ],
+            "id": "61ad6867-163b-47dc-bfcc-33090bd8c7a6",
+            "source": {
+              "cell": "9646a5bc-d7cd-4387-a0ae-a4e3bd17cddc",
+              "port": "50a28f73-97db-45f6-927b-d2b8903bdb0d"
+            },
+            "target": {
+              "cell": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
+              "port": "899cee9c-4965-4050-b14d-9ae74bb06d01"
             }
           },
           {
-            "id": "faf8cde2-e081-44f1-ba7d-7d6fb838e68f",
             "shape": "flow",
-            "zIndex": 3,
-            "source": {
-              "cell": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
-              "port": "a6ef2f5f-2f4c-46cf-b584-7d4dff0ed0d1"
-            },
-            "target": {
-              "cell": "529f8661-eed9-4b36-af35-688225f478b3",
-              "port": "5ae3d65e-d042-4670-909d-4176c38398c7"
-            },
             "attrs": {
               "line": {
                 "stroke": "#333333",
-                "strokeWidth": 1.5,
                 "targetMarker": {
                   "name": "classic",
                   "size": 8
                 }
               }
             },
-            "labels": [
-              {
-                "attrs": {
-                  "label": {
-                    "text": "SQL / results"
-                  }
-                }
-              }
-            ],
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
             "data": {
               "type": "tm.Flow",
               "name": "SQL / results",
@@ -1338,7 +1377,26 @@
                   "modelType": "STRIDE",
                   "number": 10
                 }
-              ]
+              ],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "SQL / results"
+                  }
+                }
+              }
+            ],
+            "id": "faf8cde2-e081-44f1-ba7d-7d6fb838e68f",
+            "source": {
+              "cell": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
+              "port": "a6ef2f5f-2f4c-46cf-b584-7d4dff0ed0d1"
+            },
+            "target": {
+              "cell": "529f8661-eed9-4b36-af35-688225f478b3",
+              "port": "5ae3d65e-d042-4670-909d-4176c38398c7"
             }
           }
         ],
