@@ -48,6 +48,17 @@ class AuthenticationTest extends TestCase
         ])->assertUnauthorized();
     }
 
+    public function test_an_authenticated_user_can_read_their_profile(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/user')
+            ->assertOk()
+            ->assertJsonPath('id', $user->id)
+            ->assertJsonPath('email', $user->email);
+    }
+
     public function test_login_requires_valid_credentials(): void
     {
         $this->postJson('/api/login', [

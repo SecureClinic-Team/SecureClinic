@@ -202,6 +202,21 @@ jobs:
             exit 1
           fi
 
+      - name: Setup PHP with Xdebug
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: xdebug
+
+      - name: Install backend dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: backend
+
+      - name: Generate coverage report
+        run: php artisan test --coverage-clover=coverage.xml
+        working-directory: backend
+
       - name: Run SonarQube analysis
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         with:
