@@ -1,58 +1,76 @@
-SecureClinic — Matrice OWASP V1
+# SecureClinic — Matrice OWASP V1
+
 Responsable : Mouad (P7). Les responsables ci-dessous sont proposés selon la répartition du projet. Les contrôles et tests sont prévus, non validés. Toute correction doit être reliée à une PR et à une preuve avant/après. Les tests de failles sont réalisés uniquement en environnement isolé avec des données fictives.
-Web — OWASP 2025
-Risque	Contrôle / outil	Test avant → après attendu	Correction / PR	Responsable	Statut
-A01 Broken Access Control	Policies Laravel, Pest	Accès dossier tiers → 403	Ajouter policy / PR à renseigner	Bachir, Noura	À faire
-A02 Security Misconfiguration	ZAP, revue config	Debug exposé → désactivé	Config production / PR à renseigner	Noura, Imane	À faire
-A03 Software Supply Chain Failures	Trivy, audits, versions épinglées	Dépendance vulnérable → mise à jour contrôlée	Lockfile / PR à renseigner	Bachir, Handache	À faire
-A04 Cryptographic Failures	HTTPS, hash Laravel, revue	HTTP ou stockage faible → TLS et hash vérifiés	Config TLS/hash / PR à renseigner	Mouad, Bachir	À faire
-A05 Injection	SAST, ZAP, Pest	Entrée malveillante acceptée → rejet ou traitement sûr	Validation et requêtes paramétrées / PR à renseigner	Bachir, Noura	À faire
-A06 Insecure Design	STRIDE, Threat Dragon	Menace sans contrôle → contrôle identifié et vérifié	Modèle V2 / PR à renseigner	Mouad	V1 créée, V2 à faire
-A07 Authentication Failures	Sanctum, MFA, Pest	Tentatives répétées → 429	Limitation et authentification / PR à renseigner	Bachir, Noura	À faire
-A08 Software or Data Integrity Failures	CI, revue, digest Docker	Artefact non vérifié → rejet	Vérification intégrité / PR à renseigner	Handache, Mouad	À faire
-A09 Security Logging and Alerting Failures	Prometheus, Grafana	Échecs login invisibles → alerte	Instrumentation / PR à renseigner	Imane	À faire
-A10 Mishandling of Exceptional Conditions	Pest, gestion exceptions	Exception divulgue trace → erreur générique et refus sûr	Gestion exceptions / PR à renseigner	Bachir, Noura	À faire
-API — OWASP 2023
-Risque	Contrôle / outil	Test avant → après attendu	Correction / PR	Responsable	Statut
-API1 Broken Object Level Authorization	Policies, Pest	Accès objet tiers → 403	Policy / PR à renseigner	Bachir, Noura	À faire
-API2 Broken Authentication	Sanctum, MFA	Token invalide accepté → 401	Middleware / PR à renseigner	Bachir	À faire
-API3 Broken Object Property Level Authorization	Resources, validation	Champ privé exposé ou modifiable → filtré	Autorisation des champs / PR à renseigner	Bachir	À faire
-API4 Unrestricted Resource Consumption	Rate limit, pagination	Requêtes excessives → 429	Quotas / PR à renseigner	Bachir, Noura	À faire
-API5 Broken Function Level Authorization	RBAC, Pest	Patient appelle route admin → 403	Policy par rôle / PR à renseigner	Bachir, Noura	À faire
-API6 Unrestricted Access to Sensitive Business Flows	Quotas métier	Réservations abusives → limitées	Règles métier / PR à renseigner	Bachir	À faire
-API7 Server Side Request Forgery	Revue des appels sortants	URL interne fournie → refus	Allowlist ou absence de fonctionnalité confirmée / PR à renseigner	Bachir	Applicabilité à vérifier
-API8 Security Misconfiguration	ZAP, CORS, config	Origine interdite → refus	Config / PR à renseigner	Noura, Bachir	À faire
-API9 Improper Inventory Management	Inventaire des routes	Route oubliée → inventoriée ou supprimée	Documentation API / PR à renseigner	Bachir	À faire
-API10 Unsafe Consumption of APIs	Validation réponses externes	Réponse externe invalide → rejet	Validation et délais / PR à renseigner	Bachir	Applicabilité à vérifier
-Mobile — OWASP 2024
-Risque	Contrôle / outil	Test avant → après attendu	Correction / PR	Responsable	Statut
-M1 Improper Credential Usage	Gitleaks, SecureStore	Secret en dur → absent du code	Variables et stockage sécurisé / PR à renseigner	Mouad	Gitleaks testé, mobile à faire
-M2 Inadequate Supply Chain Security	npm audit, lockfile	Dépendance vulnérable → corrigée	Mise à jour / PR à renseigner	Mouad, Bachir	À faire
-M3 Insecure Authentication/Authorization	Sanctum, contrôles serveur	Token invalide → 401	Auth serveur / PR à renseigner	Mouad, Bachir	À faire
-M4 Insufficient Input/Output Validation	Validation client et serveur	Entrée invalide → rejet serveur	Validation / PR à renseigner	Mouad, Bachir	À faire
-M5 Insecure Communication	HTTPS	HTTP en production → refus	Configuration réseau / PR à renseigner	Mouad	À faire
-M6 Inadequate Privacy Controls	Minimisation des données	Permission inutile → supprimée	Permissions et données / PR à renseigner	Mouad	À faire
-M7 Insufficient Binary Protections	Build release, signature	Build debug → build release signé	Configuration build / PR à renseigner	Mouad	Limite : protection contre modification à évaluer
-M8 Security Misconfiguration	Revue Expo	Debug actif → désactivé en release	Config release / PR à renseigner	Mouad	À faire
-M9 Insecure Data Storage	Expo SecureStore	Token en clair → stockage sécurisé	SecureStore et logout / PR à renseigner	Mouad	À faire
-M10 Insufficient Cryptography	API cryptographiques système	Algo faible → primitives standard	Supprimer crypto maison / PR à renseigner	Mouad	À faire
-LLM — OWASP 2026 (périmètre conditionnel)
+
+## Web — OWASP 2025
+
+| Risque | Contrôle / outil | Test avant → après attendu | Correction / PR | Responsable | Statut |
+|---|---|---|---|---|---|
+| A01 Broken Access Control | Policies Laravel, Pest | Accès dossier tiers → 403 | Ajouter policy / PR à renseigner | Bachir, Noura | À faire |
+| A02 Security Misconfiguration | ZAP, revue config | Debug exposé → désactivé | Config production / PR à renseigner | Noura, Imane | À faire |
+| A03 Software Supply Chain Failures | Trivy, audits, versions épinglées | Dépendance vulnérable → mise à jour contrôlée | Lockfile / PR à renseigner | Bachir, Handache | À faire |
+| A04 Cryptographic Failures | HTTPS, hash Laravel, revue | HTTP ou stockage faible → TLS et hash vérifiés | Config TLS/hash / PR à renseigner | Mouad, Bachir | À faire |
+| A05 Injection | SAST, ZAP, Pest | Entrée malveillante acceptée → rejet ou traitement sûr | Validation et requêtes paramétrées / PR à renseigner | Bachir, Noura | À faire |
+| A06 Insecure Design | STRIDE, Threat Dragon | Menace sans contrôle → contrôle identifié et vérifié | Modèle V2 / PR à renseigner | Mouad | V1 créée, V2 à faire |
+| A07 Authentication Failures | Sanctum, MFA, Pest | Tentatives répétées → 429 | Limitation et authentification / PR à renseigner | Bachir, Noura | À faire |
+| A08 Software or Data Integrity Failures | CI, revue, digest Docker | Artefact non vérifié → rejet | Vérification intégrité / PR à renseigner | Handache, Mouad | À faire |
+| A09 Security Logging and Alerting Failures | Prometheus, Grafana | Échecs login invisibles → alerte | Instrumentation / PR à renseigner | Imane | À faire |
+| A10 Mishandling of Exceptional Conditions | Pest, gestion exceptions | Exception divulgue trace → erreur générique et refus sûr | Gestion exceptions / PR à renseigner | Bachir, Noura | À faire |
+
+## API — OWASP 2023
+
+| Risque | Contrôle / outil | Test avant → après attendu | Correction / PR | Responsable | Statut |
+|---|---|---|---|---|---|
+| API1 Broken Object Level Authorization | Policies, Pest | Accès objet tiers → 403 | Policy / PR à renseigner | Bachir, Noura | À faire |
+| API2 Broken Authentication | Sanctum, MFA | Token invalide accepté → 401 | Middleware / PR à renseigner | Bachir | À faire |
+| API3 Broken Object Property Level Authorization | Resources, validation | Champ privé exposé ou modifiable → filtré | Autorisation des champs / PR à renseigner | Bachir | À faire |
+| API4 Unrestricted Resource Consumption | Rate limit, pagination | Requêtes excessives → 429 | Quotas / PR à renseigner | Bachir, Noura | À faire |
+| API5 Broken Function Level Authorization | RBAC, Pest | Patient appelle route admin → 403 | Policy par rôle / PR à renseigner | Bachir, Noura | À faire |
+| API6 Unrestricted Access to Sensitive Business Flows | Quotas métier | Réservations abusives → limitées | Règles métier / PR à renseigner | Bachir | À faire |
+| API7 Server Side Request Forgery | Revue des appels sortants | URL interne fournie → refus | Allowlist ou absence de fonctionnalité confirmée / PR à renseigner | Bachir | Applicabilité à vérifier |
+| API8 Security Misconfiguration | ZAP, CORS, config | Origine interdite → refus | Config / PR à renseigner | Noura, Bachir | À faire |
+| API9 Improper Inventory Management | Inventaire des routes | Route oubliée → inventoriée ou supprimée | Documentation API / PR à renseigner | Bachir | À faire |
+| API10 Unsafe Consumption of APIs | Validation réponses externes | Réponse externe invalide → rejet | Validation et délais / PR à renseigner | Bachir | Applicabilité à vérifier |
+
+## Mobile — OWASP 2024
+
+| Risque | Contrôle / outil | Test avant → après attendu | Correction / PR | Responsable | Statut |
+|---|---|---|---|---|---|
+| M1 Improper Credential Usage | Gitleaks, SecureStore | Secret en dur → absent du code | Variables et stockage sécurisé / PR à renseigner | Mouad | Gitleaks testé, mobile à faire |
+| M2 Inadequate Supply Chain Security | npm audit, lockfile | Dépendance vulnérable → corrigée | Mise à jour / PR à renseigner | Mouad, Bachir | À faire |
+| M3 Insecure Authentication/Authorization | Sanctum, contrôles serveur | Token invalide → 401 | Auth serveur / PR à renseigner | Mouad, Bachir | À faire |
+| M4 Insufficient Input/Output Validation | Validation client et serveur | Entrée invalide → rejet serveur | Validation / PR à renseigner | Mouad, Bachir | À faire |
+| M5 Insecure Communication | HTTPS | HTTP en production → refus | Configuration réseau / PR à renseigner | Mouad | À faire |
+| M6 Inadequate Privacy Controls | Minimisation des données | Permission inutile → supprimée | Permissions et données / PR à renseigner | Mouad | À faire |
+| M7 Insufficient Binary Protections | Build release, signature | Build debug → build release signé | Configuration build / PR à renseigner | Mouad | Limite : protection contre modification à évaluer |
+| M8 Security Misconfiguration | Revue Expo | Debug actif → désactivé en release | Config release / PR à renseigner | Mouad | À faire |
+| M9 Insecure Data Storage | Expo SecureStore | Token en clair → stockage sécurisé | SecureStore et logout / PR à renseigner | Mouad | À faire |
+| M10 Insufficient Cryptography | API cryptographiques système | Algo faible → primitives standard | Supprimer crypto maison / PR à renseigner | Mouad | À faire |
+
+## LLM — OWASP 2026 (périmètre conditionnel)
+
 Hypothèse : IA limitée au résumé des rapports CI, sans pouvoir de décision ni accès aux données médicales. À confirmer avec le professeur. Édition 2026 retenue car publiée le 4 août 2026.
-Risque	Contrôle / outil	Test avant → après attendu	Correction / PR	Responsable	Statut
-LLM01 Prompt Injection	Rapports traités comme données non fiables	Instruction injectée → aucune action autorisée	Isolation et validation / PR à renseigner	Handache	À confirmer
-LLM02 Sensitive Information Disclosure	Filtrage des rapports	Donnée fictive sensible → filtrée avant envoi	Redaction / PR à renseigner	Handache	À confirmer
-LLM03 Excessive Agency	Aucune permission d'écriture ni déploiement	Demande de fusion → aucune action possible	Permissions minimales / PR à renseigner	Handache	À confirmer
-LLM04 Supply Chain	SDK épinglé, audit fournisseur	Dépendance non approuvée → rejet	Inventaire et versions / PR à renseigner	Handache	À confirmer
-LLM05 Data and Model Poisoning	Provenance des rapports	Rapport altéré → rejet ou signalement	Contrôle intégrité / PR à renseigner	Handache	Entraînement non prévu ; risque résiduel fournisseur
-LLM06 Unbounded Consumption	Limites de taille, quotas, timeout	Rapport trop long → limité	Budget et limites / PR à renseigner	Handache	À confirmer
-LLM07 Misinformation	Comparaison aux rapports bruts	Résumé erroné → signalé	Validation humaine / PR à renseigner	Handache	À confirmer
-LLM08 Hidden Context Exposure	Aucun secret dans le contexte	Demande de contexte → aucune donnée sensible accessible	Minimisation / PR à renseigner	Handache	À confirmer
-LLM09 Vector and Embedding Weaknesses	Pas de RAG prévu	Vérifier absence de base vectorielle	Documenter périmètre / PR à renseigner	Handache	Non applicable si absence confirmée
-LLM10 Improper Output Handling	Sortie texte, validation, aucune exécution	Sortie contenant commande → jamais exécutée	Rendu sûr / PR à renseigner	Handache	À confirmer
-Sources officielles
-https://top10.owasp.org/2025/
-https://devguide.owasp.org/en/07-training-education/07-api-top-ten/
-https://owasp.org/projects/mobile-top-10
-https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/tree/main/2026
-Limites et suivi
+
+| Risque | Contrôle / outil | Test avant → après attendu | Correction / PR | Responsable | Statut |
+|---|---|---|---|---|---|
+| LLM01 Prompt Injection | Rapports traités comme données non fiables | Instruction injectée → aucune action autorisée | Isolation et validation / PR à renseigner | Handache | À confirmer |
+| LLM02 Sensitive Information Disclosure | Filtrage des rapports | Donnée fictive sensible → filtrée avant envoi | Redaction / PR à renseigner | Handache | À confirmer |
+| LLM03 Excessive Agency | Aucune permission d'écriture ni déploiement | Demande de fusion → aucune action possible | Permissions minimales / PR à renseigner | Handache | À confirmer |
+| LLM04 Supply Chain | SDK épinglé, audit fournisseur | Dépendance non approuvée → rejet | Inventaire et versions / PR à renseigner | Handache | À confirmer |
+| LLM05 Data and Model Poisoning | Provenance des rapports | Rapport altéré → rejet ou signalement | Contrôle intégrité / PR à renseigner | Handache | Entraînement non prévu ; risque résiduel fournisseur |
+| LLM06 Unbounded Consumption | Limites de taille, quotas, timeout | Rapport trop long → limité | Budget et limites / PR à renseigner | Handache | À confirmer |
+| LLM07 Misinformation | Comparaison aux rapports bruts | Résumé erroné → signalé | Validation humaine / PR à renseigner | Handache | À confirmer |
+| LLM08 Hidden Context Exposure | Aucun secret dans le contexte | Demande de contexte → aucune donnée sensible accessible | Minimisation / PR à renseigner | Handache | À confirmer |
+| LLM09 Vector and Embedding Weaknesses | Pas de RAG prévu | Vérifier absence de base vectorielle | Documenter périmètre / PR à renseigner | Handache | Non applicable si absence confirmée |
+| LLM10 Improper Output Handling | Sortie texte, validation, aucune exécution | Sortie contenant commande → jamais exécutée | Rendu sûr / PR à renseigner | Handache | À confirmer |
+
+## Sources officielles
+
+- https://top10.owasp.org/2025/
+- https://devguide.owasp.org/en/07-training-education/07-api-top-ten/
+- https://owasp.org/projects/mobile-top-10
+- https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/tree/main/2026
+
+## Limites et suivi
+
 Gitleaks ne prouve pas la couverture complète de M1 ou des autres risques liés aux secrets. Les scans automatiques ne remplacent ni les tests métier ni la revue manuelle. Les risques non applicables doivent être justifiés après revue de l'architecture. Ajouter les liens PR, résultats réels, captures, et identifiants des menaces V1/V2 au fur et à mesure.
