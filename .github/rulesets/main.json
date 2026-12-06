@@ -31,7 +31,8 @@
         "required_status_checks": [
           { "context": "backend-tests", "integration_id": 15368 },
           { "context": "frontend-build", "integration_id": 15368 },
-          { "context": "mobile-check", "integration_id": 15368 }
+          { "context": "mobile-check", "integration_id": 15368 },
+          { "context": "gitleaks", "integration_id": 15368 }
         ]
       }
     }
