@@ -1,0 +1,109 @@
+name: secureclinic
+
+x-laravel: &laravel
+  build: ./backend
+  image: ${COMPOSE_PROJECT_NAME}-backend:local
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment: &laravel-env
+    APP_ENV: ${APP_ENV:-local}
+    APP_KEY: ${APP_KEY:?Renseigner APP_KEY dans .env}
+    APP_DEBUG: "false"
+    APP_URL: ${APP_URL:-http://127.0.0.1:8080}
+    CORS_ALLOWED_ORIGINS: ${APP_URL:-http://127.0.0.1:8080}
+    SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_DATABASE: secureclinic
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: warning
+    CACHE_STORE: database
+    SESSION_DRIVER: database
+    QUEUE_CONNECTION: database
+
+services:
+  nginx:
+    build: ./frontend
+    ports:
+      - "${NGINX_BIND_IP:-127.0.0.1}:${NGINX_PORT:-8080}:8080"
+    networks: [edge, app]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8090/healthz"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+    restart: unless-stopped
+
+  backend:
+    <<: *laravel
+    environment:
+      <<: *laravel-env
+      DB_USERNAME: secureclinic_app
+      DB_PASSWORD: ${POSTGRES_APP_PASSWORD:?Renseigner POSTGRES_APP_PASSWORD dans .env}
+    networks: [app, db]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, php, docker/healthcheck.php]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  migrate:
+    <<: *laravel
+    command: ["php", "artisan", "migrate", "--force"]
+    environment:
+      <<: *laravel-env
+      DB_USERNAME: secureclinic_migrator
+      DB_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?Renseigner POSTGRES_MIGRATION_PASSWORD dans .env}
+    networks: [db]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  postgres:
+    build: ./infra/postgres
+    environment:
+      POSTGRES_DB: secureclinic
+      POSTGRES_USER: secureclinic_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Renseigner POSTGRES_ADMIN_PASSWORD dans .env}
+      POSTGRES_MIGRATION_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?Renseigner POSTGRES_MIGRATION_PASSWORD dans .env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Renseigner POSTGRES_APP_PASSWORD dans .env}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - PGPASSWORD="$${POSTGRES_PASSWORD}" psql -w -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}" -Atqc 'SELECT 1'
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 15s
+    networks: [db]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+networks:
+  edge:
+  app:
+    internal: true
+  db:
+    internal: true
+
+volumes:
+  postgres-data:
