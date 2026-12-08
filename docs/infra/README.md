@@ -62,7 +62,7 @@ docker compose -f compose.yaml -f compose.tls.yaml config --quiet
 docker compose -f compose.yaml -f compose.tls.yaml up -d --build --wait
 ```
 
-La variante active TLS 1.2/1.3, HSTS sur HTTPS et les cookies de session sécurisés. Le port public sert alors HTTPS. Renouveler les fichiers avec le mécanisme de l’hébergeur et recharger Nginx. Les procédures de déploiement, de sauvegarde et de restauration relèvent des prochains sprints.
+La variante active TLS 1.2/1.3, HSTS sur HTTPS et les cookies de session sécurisés. Le port public sert alors HTTPS. Après renouvellement, recréer le conteneur Nginx pour remonter les fichiers du nouveau certificat avec `docker compose -f compose.yaml -f compose.tls.yaml up -d --no-deps --force-recreate nginx`. Les procédures de déploiement, de sauvegarde et de restauration relèvent des prochains sprints.
 
 ## Contrôles et dépannage
 
