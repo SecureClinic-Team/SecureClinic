@@ -195,6 +195,39 @@ a {
   color: var(--accent-hover);
 }
 
+/* Fenêtre basse (portable) : moins d'espace vertical pour éviter le défilement.
+   Sur un écran vraiment trop petit, la page défile encore. */
+@media (max-height: 760px) {
+  .auth-form {
+    padding-block: 16px;
+  }
+
+  .auth-content {
+    padding: 8px 0;
+  }
+
+  .intro {
+    margin-bottom: 16px;
+  }
+
+  form {
+    gap: 12px;
+  }
+
+  input,
+  button {
+    height: 40px;
+  }
+
+  button {
+    margin-top: 4px;
+  }
+
+  .switch {
+    margin-top: 16px;
+  }
+}
+
 @media (max-width: 800px) {
   .auth {
     grid-template-columns: 1fr;
