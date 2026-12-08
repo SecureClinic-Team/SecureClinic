@@ -1,0 +1,67 @@
+name: Infrastructure Compose
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  compose-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate Compose and TLS configuration
+        shell: bash
+        run: |
+          umask 077
+          {
+            printf 'APP_KEY=base64:%s\n' "$(openssl rand -base64 32)"
+            for role in ADMIN MIGRATION APP; do
+              printf 'POSTGRES_%s_PASSWORD=%s\n' "$role" "$(openssl rand -hex 32)"
+            done
+          } > .env
+          docker compose config --quiet
+          APP_URL=https://secureclinic.example.test:8443 \
+            TLS_CERT_FILE=./secrets/fullchain.pem TLS_KEY_FILE=./secrets/privkey.pem \
+            docker compose -f compose.yaml -f compose.tls.yaml config --quiet
+          docker compose config --format json | python3 -c '
+          import json, sys
+          model = json.load(sys.stdin)
+          services = model["services"]
+          assert {name for name, config in services.items() if config.get("ports")} == {"nginx"}
+          assert model["networks"]["db"]["internal"]
+          assert model["networks"]["app"]["internal"]
+          assert set(services["postgres"]["networks"]) == {"db"}
+          assert set(services["backend"]["networks"]) == {"app", "db"}
+          assert set(services["migrate"]["networks"]) == {"db"}
+          assert set(services["nginx"]["networks"]) == {"app", "edge"}
+          assert services["backend"]["environment"]["APP_DEBUG"] == "false"
+          '
+
+      - name: Start and verify the stack
+        if: hashFiles('backend/composer.lock') != '' && hashFiles('frontend/package-lock.json') != ''
+        run: |
+          docker compose up -d --build --wait --wait-timeout 180
+          curl -fsS http://127.0.0.1:8080/
+          curl -fsS http://127.0.0.1:8080/login
+          curl -fsS --dump-header headers.txt http://127.0.0.1:8080/api/health |
+            jq -e '.status == "ok"'
+          grep -qi '^content-security-policy:' headers.txt
+          grep -qi '^x-content-type-options: nosniff' headers.txt
+          docker compose restart postgres
+          docker compose up -d --wait --no-deps postgres
+          docker compose exec -T backend php artisan migrate:status --no-ansi | grep 'Ran'
+
+      - name: Report application dependency
+        if: hashFiles('backend/composer.lock') == '' || hashFiles('frontend/package-lock.json') == ''
+        run: echo "::notice::Vérification d’exécution en attente du backend et du frontend."
+
+      - name: Remove ephemeral containers
+        if: always() && hashFiles('backend/composer.lock') != '' && hashFiles('frontend/package-lock.json') != ''
+        run: docker compose down --volumes
