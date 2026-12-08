@@ -1,0 +1,11 @@
+# Paramètres locaux et matériel TLS
+.env
+.env.*
+!.env.example
+/secrets/
+/backups/
+/zap-out/
+*.key
+*.pem
+*.pfx
+*.p12

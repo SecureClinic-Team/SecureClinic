@@ -1,0 +1,65 @@
+name: Infrastructure Compose
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  compose-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Prepare application sources
+        shell: bash
+        env:
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          bash infra/ci/prepare-app-source.sh backend
+          bash infra/ci/prepare-app-source.sh frontend
+
+      - name: Validate Compose and TLS configuration
+        shell: bash
+        run: |
+          bash infra/ci/create-compose-env.sh
+          docker compose config --quiet
+          APP_URL=https://secureclinic.example.test:8443 \
+            TLS_CERT_FILE=./secrets/fullchain.pem TLS_KEY_FILE=./secrets/privkey.pem \
+            docker compose -f compose.yaml -f compose.tls.yaml config --quiet
+          docker compose config --format json | python3 -c '
+          import json, sys
+          model = json.load(sys.stdin)
+          services = model["services"]
+          assert {name for name, config in services.items() if config.get("ports")} == {"nginx"}
+          assert model["networks"]["db"]["internal"]
+          assert model["networks"]["app"]["internal"]
+          assert set(services["postgres"]["networks"]) == {"db"}
+          assert set(services["backend"]["networks"]) == {"app", "db"}
+          assert set(services["migrate"]["networks"]) == {"db"}
+          assert set(services["nginx"]["networks"]) == {"app", "edge"}
+          assert services["backend"]["environment"]["APP_DEBUG"] == "false"
+          '
+
+      - name: Start and verify the stack
+        shell: bash
+        run: |
+          docker compose up -d --build --wait --wait-timeout 180
+          curl -fsS http://127.0.0.1:8080/
+          curl -fsS http://127.0.0.1:8080/login
+          curl -fsS --dump-header headers.txt http://127.0.0.1:8080/api/health |
+            jq -e '.status == "ok"'
+          grep -qi '^content-security-policy:' headers.txt
+          grep -qi '^x-content-type-options: nosniff' headers.txt
+          docker compose restart postgres
+          docker compose up -d --wait --no-deps postgres
+          docker compose exec -T backend php artisan migrate:status --no-ansi | grep 'Ran'
+
+      - name: Remove ephemeral containers
+        if: always() && hashFiles('.env') != ''
+        run: docker compose down --volumes
