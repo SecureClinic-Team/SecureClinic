@@ -39,8 +39,27 @@ Audit réalisé le 8 décembre 2026. La branche distante `main` pointait sur `84
 | `curl --cacert … https://127.0.0.1:18443/api/health` | L’API répond en HTTPS avec HSTS et un certificat local dont la vérification réussit. |
 | `docker stats --no-stream` | Échantillon au repos après le contrôle HTTPS. PHP-FPM, 27,4 Mio et 0,01 % de CPU. Nginx, 10,66 Mio et 0,00 %. PostgreSQL, 21,32 Mio et 0,06 %. |
 
+## Résultats GitHub Actions
+
+La [PR #43](https://github.com/SecureClinic-Team/SecureClinic/pull/43) cible `main`. Les deux workflows sont terminés sur la révision `f264100`. Les durées ci-dessous correspondent aux jobs GitHub Actions.
+
+| Job | Résultat et durée | Étapes exécutées |
+| --- | --- | --- |
+| [`compose-check`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48179516337/job/147878395730) | Succès, 4 s | Configuration HTTP/TLS et topologie réseau validées. Le démarrage de la pile est conditionné à la présence des deux applications dans le checkout. |
+| [`gitleaks`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48179516338/job/147878398515) | Succès, 9 s | Scan de secrets exécuté. |
+| [`backend-tests`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48179516338/job/147878398464) | Succès, 5 s | Tests ignorés car le manifeste Laravel est absent du checkout. |
+| [`frontend-build`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48179516338/job/147878398456) | Succès, 5 s | Installations, lint, tests et build ignorés car le manifeste web est absent du checkout. |
+| [`mobile-check`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48179516338/job/147878398488) | Succès, 5 s | Vérifications ignorées car le manifeste mobile est absent du checkout. |
+| [`dast-zap`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48179516338/job/147878397894) | Succès, 4 s | Démarrage et scan ignorés. Le détecteur du workflow ne reconnaît pas `compose.yaml`. |
+
+Les quatre contrôles exigés par le [ruleset de main](https://github.com/SecureClinic-Team/SecureClinic/rules/26001881) sont `backend-tests`, `frontend-build`, `mobile-check` et `gitleaks`. Le job `dast-zap` pourra être ajouté après exécution effective du scan. [`larastan`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/46760383199/job/143047112020) et [`sonarqube`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/46760383199/job/143047112049) réussissent sur la [PR #37](https://github.com/SecureClinic-Team/SecureClinic/pull/37), encore ouverte et signalée en conflit. Leur ajout aux checks requis dépend de sa fusion et d’un run réussi sur `main`.
+
+## Choix de la base
+
+L’implémentation Laravel de la PR #37 et le modèle de menaces utilisent PostgreSQL. Le [ticket #14](https://github.com/SecureClinic-Team/SecureClinic/issues/14) le présente encore comme un choix en discussion. La validation technique locale est acquise. La confirmation formelle par l’équipe reste à consigner.
+
 ## Limites
 
-Docker Desktop a quitté pendant le premier build. Le test complet a été repris après redémarrage du moteur et mise de côté des anciens dossiers de sockets. Les résultats d’intégration proviennent d’une copie locale avec les deux branches applicatives. Le passage de la CI GitHub du Sprint 0, les durées de déploiement et l’évaluation de la limitation sous charge restent en attente. Les mesures npm, Vitest et Vite du tableau proviennent de l’exécution native.
+Docker Desktop a quitté pendant le premier build. Le test complet a été repris après redémarrage du moteur et mise de côté des anciens dossiers de sockets. Les résultats d’intégration proviennent d’une copie locale avec les deux branches applicatives. La validation CI de la pile complète, les durées de déploiement et l’évaluation de la limitation sous charge restent en attente. Les mesures npm, Vitest et Vite du tableau proviennent de l’exécution native.
 
-Branche de travail `infra/docker-compose`. Référence de la PR et durée totale de réalisation à renseigner à partir de la livraison effective.
+Branche de travail `infra/docker-compose`. La durée totale de réalisation reste à renseigner.

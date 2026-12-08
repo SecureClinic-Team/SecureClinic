@@ -72,4 +72,4 @@ La variante active TLS 1.2/1.3, HSTS sur HTTPS et les cookies de session sécuri
 - Pour diagnostiquer une erreur SQL, vérifier la santé de PostgreSQL et l’état de `migrate`. Pour un échec de build, vérifier que les deux fichiers de verrouillage sont présents.
 - Le job `compose-check` vérifie la configuration et l’isolation réseau. Il exécute les contrôles HTTP et PostgreSQL dès que les deux applications sont disponibles dans le checkout.
 
-Les résultats et limites du Sprint 0 figurent dans [les preuves techniques](../security/evidence/infra-sprint-0/README.md).
+Le socle Sprint 0 est suivi dans la [PR #43](https://github.com/SecureClinic-Team/SecureClinic/pull/43). Les résultats locaux et GitHub Actions figurent dans [les preuves techniques](../security/evidence/infra-sprint-0/README.md). Le [ticket #14](https://github.com/SecureClinic-Team/SecureClinic/issues/14) suit la confirmation de PostgreSQL par l’équipe.
