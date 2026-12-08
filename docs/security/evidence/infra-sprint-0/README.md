@@ -54,6 +54,14 @@ La [PR #43](https://github.com/SecureClinic-Team/SecureClinic/pull/43) cible `ma
 
 Les quatre contrôles exigés par le [ruleset de main](https://github.com/SecureClinic-Team/SecureClinic/rules/26001881) sont `backend-tests`, `frontend-build`, `mobile-check` et `gitleaks`. Le job `dast-zap` pourra être ajouté après exécution effective du scan. [`larastan`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/46760383199/job/143047112020) et [`sonarqube`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/46760383199/job/143047112049) réussissent sur la [PR #37](https://github.com/SecureClinic-Team/SecureClinic/pull/37), encore ouverte et signalée en conflit. Leur ajout aux checks requis dépend de sa fusion et d’un run réussi sur `main`.
 
+## Activation des tests d’intégration
+
+Les deux workflows se déclenchaient sur les PR vers `main`. Les conditions `hashFiles` ignoraient les étapes Laravel, React et mobiles sans manifestes et le test Compose sans fichiers de verrouillage. Le job ZAP recherchait des noms de fichier qui excluaient `compose.yaml`. Son fichier de règles séparait aussi les colonnes par des espaces, alors que ZAP attend des tabulations.
+
+Les tests Laravel, React, Compose et ZAP emploient les sources épinglées des PR #37 et #42 lorsque les applications sont encore absentes de la branche cible et du checkout. Une fois intégrées, les sources du checkout priment. Le script signale les fichiers manquants ou les chevauchements au lieu de les remplacer. Les trois règles ZAP restent classées `FAIL`. Le job mobile attend toujours un `mobile/package.json`.
+
+La coordination avec le responsable backend est consignée dans la [PR #43](https://github.com/SecureClinic-Team/SecureClinic/pull/43#issuecomment-7533823639).
+
 ## Choix de la base
 
 L’implémentation Laravel de la PR #37 et le modèle de menaces utilisent PostgreSQL. Le [ticket #14](https://github.com/SecureClinic-Team/SecureClinic/issues/14) le présente encore comme un choix en discussion. La validation technique locale est acquise. La confirmation formelle par l’équipe reste à consigner.
