@@ -25,7 +25,18 @@ export default function RegisterPage() {
     <AuthLayout title="Créer un compte" intro="Réservé aux patients">
       <form onSubmit={handleSubmit}>
         <TextField label="Nom complet" type="text" name="name" autoComplete="name" />
-        <TextField label="Adresse e-mail" type="email" name="email" autoComplete="email" />
+        <TextField
+          label="Adresse e-mail"
+          // type="text" : un champ "email" cache la position du curseur
+          type="text"
+          inputMode="email"
+          pattern="[^@\s]+@[^@\s]+"
+          title="Une adresse e-mail, par exemple nom@exemple.com"
+          autoCapitalize="none"
+          spellCheck={false}
+          name="email"
+          autoComplete="email"
+        />
         <TextField
           label="Mot de passe"
           type="password"
