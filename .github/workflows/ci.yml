@@ -29,6 +29,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Prepare Laravel sources
+        if: hashFiles('compose.yaml') != ''
+        working-directory: .
+        env:
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash infra/ci/prepare-app-source.sh backend
+
       - name: Skip if no Laravel code yet
         if: hashFiles('backend/composer.json') == ''
         run: echo "::notice::backend/composer.json not found - backend job skipped"
@@ -78,6 +85,13 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Prepare React sources
+        if: hashFiles('compose.yaml') != ''
+        working-directory: .
+        env:
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash infra/ci/prepare-app-source.sh frontend
 
       - name: Skip if no frontend code yet
         if: hashFiles('frontend/package.json') == ''
@@ -169,21 +183,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      APP_URL: http://localhost:8080   # à confirmer avec Imane
-      HEALTH_PATH: /api/health         # à confirmer avec Bachir
+      APP_URL: http://127.0.0.1:8080
+      HEALTH_PATH: /api/health
+      COMPOSE_PROJECT_NAME: secureclinic-dast
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Skip if no compose file yet
-        if: hashFiles('docker-compose.yml', 'compose.yml') == ''
+        if: hashFiles('compose.yaml', 'docker-compose.yml', 'compose.yml', 'docker-compose.yaml') == ''
         run: echo "::notice::compose file not found - DAST job skipped"
 
+      - name: Prepare the Sprint 0 integration stack
+        if: hashFiles('compose.yaml') != ''
+        shell: bash
+        env:
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          bash infra/ci/prepare-app-source.sh backend
+          bash infra/ci/prepare-app-source.sh frontend
+          bash infra/ci/create-compose-env.sh
+
       - name: Start the application
-        if: hashFiles('docker-compose.yml', 'compose.yml') != ''
+        if: hashFiles('compose.yaml', 'docker-compose.yml', 'compose.yml', 'docker-compose.yaml') != ''
         run: docker compose up -d --build
 
       - name: Wait for the application
-        if: hashFiles('docker-compose.yml', 'compose.yml') != ''
+        if: hashFiles('compose.yaml', 'docker-compose.yml', 'compose.yml', 'docker-compose.yaml') != ''
         run: |
           for i in $(seq 1 30); do
             if curl -fs "$APP_URL$HEALTH_PATH" > /dev/null; then
@@ -196,23 +221,29 @@ jobs:
           exit 1
 
       - name: ZAP baseline scan
-        if: hashFiles('docker-compose.yml', 'compose.yml') != ''
+        if: hashFiles('compose.yaml', 'docker-compose.yml', 'compose.yml', 'docker-compose.yaml') != ''
         run: |
           mkdir -p zap-out && chmod 777 zap-out
           cp zap/rules.tsv zap-out/rules.tsv
-          docker run --rm --network host \
+          network=host
+          target="$APP_URL"
+          if [ -f compose.yaml ]; then
+            network="${COMPOSE_PROJECT_NAME}_edge"
+            target=http://nginx:8080
+          fi
+          docker run --rm --network "$network" \
             -v "$PWD/zap-out:/zap/wrk:rw" \
             ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
-            -t "$APP_URL" -c rules.tsv -I \
+            -t "$target" -c rules.tsv -I \
             -r zap-report.html -J zap-report.json -w zap-report.md
 
       - name: Upload ZAP report
-        if: always() && hashFiles('docker-compose.yml', 'compose.yml') != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2 
+        if: always() && hashFiles('compose.yaml', 'docker-compose.yml', 'compose.yml', 'docker-compose.yaml') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: zap-report
           path: zap-out/zap-report.*
 
       - name: Stop the application
-        if: always() && hashFiles('docker-compose.yml', 'compose.yml') != ''
+        if: always() && hashFiles('compose.yaml', 'docker-compose.yml', 'compose.yml', 'docker-compose.yaml') != ''
         run: docker compose down -v
