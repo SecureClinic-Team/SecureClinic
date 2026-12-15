@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import AuthLayout from '../components/AuthLayout.tsx'
+import EmailField from '../components/EmailField.tsx'
 import TextField from '../components/TextField.tsx'
 
 const MIN_PASSWORD_LENGTH = 12
@@ -25,18 +26,7 @@ export default function RegisterPage() {
     <AuthLayout title="Créer un compte" intro="Réservé aux patients">
       <form onSubmit={handleSubmit}>
         <TextField label="Nom complet" type="text" name="name" autoComplete="name" />
-        <TextField
-          label="Adresse e-mail"
-          // type="text" : un champ "email" cache la position du curseur
-          type="text"
-          inputMode="email"
-          pattern="[^@\s]+@[^@\s]+"
-          title="Une adresse e-mail, par exemple nom@exemple.com"
-          autoCapitalize="none"
-          spellCheck={false}
-          name="email"
-          autoComplete="email"
-        />
+        <EmailField label="Adresse e-mail" name="email" autoComplete="email" />
         <TextField
           label="Mot de passe"
           type="password"

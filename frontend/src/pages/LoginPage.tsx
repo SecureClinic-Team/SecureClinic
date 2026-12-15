@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import AuthLayout from '../components/AuthLayout.tsx'
+import DevSignIn from '../components/DevSignIn.tsx'
+import EmailField from '../components/EmailField.tsx'
 import TextField from '../components/TextField.tsx'
 
 export default function LoginPage() {
@@ -16,18 +18,7 @@ export default function LoginPage() {
   return (
     <AuthLayout title="Connexion" intro="Accédez à votre espace">
       <form onSubmit={handleSubmit}>
-        <TextField
-          label="Adresse e-mail"
-          // type="text" : un champ "email" cache la position du curseur
-          type="text"
-          inputMode="email"
-          pattern="[^@\s]+@[^@\s]+"
-          title="Une adresse e-mail, par exemple nom@exemple.com"
-          autoCapitalize="none"
-          spellCheck={false}
-          name="email"
-          autoComplete="username"
-        />
+        <EmailField label="Adresse e-mail" name="email" autoComplete="username" />
         <TextField
           label="Mot de passe"
           type="password"
@@ -42,6 +33,8 @@ export default function LoginPage() {
       <p className="switch">
         Nouveau patient ? <Link to="/inscription">Créer un compte</Link>
       </p>
+      {/* Vrai seulement en développement : absent du site de production */}
+      {import.meta.env.DEV && <DevSignIn />}
     </AuthLayout>
   )
 }
