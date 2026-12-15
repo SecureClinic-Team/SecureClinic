@@ -1,0 +1,2 @@
+# Les scripts exécutés par Linux doivent conserver LF dans le checkout Windows.
+*.sh text eol=lf

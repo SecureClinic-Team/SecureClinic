@@ -37,8 +37,9 @@ Préfixes de commit : `feat:`, `fix:`, `ci:`, `docs:`, `test:`, `chore:`.
 | `backend-tests` | `backend/` | PHP 8.3, `composer install`, `php artisan test` (SQLite en mémoire) |
 | `frontend-build` | `frontend/` | Node 22, `npm ci`, lint, tests, `npm run build` |
 | `mobile-check` | `mobile/` | Node 22, `npm ci`, lint, tests |
+| `gitleaks` | tout le dépôt | Recherche de secrets dans l'historique de la PR (Gitleaks) |
 
-Un job est **ignoré** (reste vert) tant que son dossier ne contient pas de `composer.json` / `package.json`.
+Les jobs `backend-tests`, `frontend-build` et `mobile-check` sont **ignorés** (restent verts) tant que leur dossier ne contient pas de `composer.json` / `package.json`. Le job `gitleaks` n'est **jamais ignoré** : il s'exécute sur chaque PR.
 
 **Les noms des jobs ne doivent jamais être renommés** : la protection de branche les exige par leur nom.
 

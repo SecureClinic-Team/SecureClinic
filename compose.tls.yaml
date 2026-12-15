@@ -1,0 +1,28 @@
+services:
+  nginx:
+    ports: !override
+      - "${NGINX_BIND_IP:-127.0.0.1}:${NGINX_PORT:-8443}:8080"
+    volumes:
+      - type: bind
+        source: ./frontend/docker/listen-tls.conf
+        target: /etc/nginx/secureclinic/listen.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${TLS_CERT_FILE:?Renseigner TLS_CERT_FILE}
+        target: /run/tls/fullchain.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${TLS_KEY_FILE:?Renseigner TLS_KEY_FILE}
+        target: /run/tls/privkey.pem
+        read_only: true
+        bind:
+          create_host_path: false
+  backend:
+    environment:
+      APP_URL: ${APP_URL:?Renseigner l’URL HTTPS dans APP_URL}
+      CORS_ALLOWED_ORIGINS: ${APP_URL:?Renseigner l’URL HTTPS dans APP_URL}
+      SESSION_SECURE_COOKIE: "true"

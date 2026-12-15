@@ -1,0 +1,1410 @@
+{
+  "version": "2.6.2",
+  "release_version": "0.1.0",
+  "released_at": "",
+  "summary": {
+    "title": "SecureClinic - Threat Model V1",
+    "owner": "SecureClinic Team",
+    "description": "STRIDE threat modeling for SecureClinic web, mobile, REST API and PostgreSQL database.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [
+      {
+        "name": "Handache"
+      },
+      {
+        "name": "Imane"
+      },
+      {
+        "name": "Mouad"
+      },
+      {
+        "name": "Bachir"
+      },
+      {
+        "name": "Noura"
+      }
+    ],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "SecureClinic DFD V1",
+        "diagramType": "STRIDE",
+        "placeholder": "New STRIDE diagram description",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.6.2",
+        "cells": [
+          {
+            "position": {
+              "x": 210,
+              "y": 335
+            },
+            "size": {
+              "width": 290,
+              "height": 365
+            },
+            "attrs": {
+              "body": {
+                "strokeDasharray": "5 5",
+                "fill": "none",
+                "stroke": "#b91c1c"
+              },
+              "label": {
+                "text": "Server trust boundary"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": 0,
+            "id": "6fc2f380-f22e-447a-80d4-821452aa972c",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Server trust boundary",
+              "description": "Separates untrusted clients from server-side services.",
+              "isTrustBoundary": true,
+              "outOfScope": false,
+              "hasOpenThreats": false,
+              "threats": [],
+              "containedElements": [
+                "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
+                "529f8661-eed9-4b36-af35-688225f478b3"
+              ],
+              "crossingFlows": [
+                "572f72de-950a-446b-a110-14a976236730",
+                "61ad6867-163b-47dc-bfcc-33090bd8c7a6"
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 30,
+              "y": 30
+            },
+            "size": {
+              "width": 120,
+              "height": 60
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "label": {
+                "text": "Patient"
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "90ab3996-3555-4361-bb55-2c8df4d0c9cf"
+                },
+                {
+                  "group": "right",
+                  "id": "e487645e-cfff-4960-a6f7-8fdc42ba4b43"
+                },
+                {
+                  "group": "bottom",
+                  "id": "ded6a610-148d-43c5-8db4-acfc0f675bb3"
+                },
+                {
+                  "group": "left",
+                  "id": "558be2a0-70b9-42ed-a0ac-670ce98bf929"
+                }
+              ]
+            },
+            "id": "5a4369a7-3a0a-4f89-af3b-a30789d14369",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Patient",
+              "description": "Patient account; role access to confirm.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "providesAuthentication": false,
+              "threats": [
+                {
+                  "id": "c888a29d-1c61-4179-ad06-b11996fb34be",
+                  "title": "Account takeover",
+                  "type": "Spoofing",
+                  "status": "Open",
+                  "severity": "High",
+                  "description": "Stolen credentials allow impersonation.",
+                  "mitigation": "MFA, rate limiting and authentication tests.",
+                  "modelType": "STRIDE",
+                  "number": 1
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 260,
+              "y": 30
+            },
+            "size": {
+              "width": 120,
+              "height": 60
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "label": {
+                "text": "Doctor"
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "7d101f47-57e0-4610-9a2e-b090c07f0db8"
+                },
+                {
+                  "group": "right",
+                  "id": "1376be1b-bf59-4b01-b5a0-fdc8c5e9a6a6"
+                },
+                {
+                  "group": "bottom",
+                  "id": "337aa5ca-d5c6-4def-93bf-cbf1f80685ec"
+                },
+                {
+                  "group": "left",
+                  "id": "aa56b36c-659b-4872-b310-ede693bf43f1"
+                }
+              ]
+            },
+            "id": "c303179b-7343-42b7-b842-52ffd1186a73",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Doctor",
+              "description": "Clinical user; planned role.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "providesAuthentication": false,
+              "threats": []
+            }
+          },
+          {
+            "position": {
+              "x": 490,
+              "y": 30
+            },
+            "size": {
+              "width": 120,
+              "height": 60
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "label": {
+                "text": "Admin"
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "1766be58-7046-4f04-99fa-37381a238a50"
+                },
+                {
+                  "group": "right",
+                  "id": "5809a9bf-5e22-4994-976e-6a32379995e0"
+                },
+                {
+                  "group": "bottom",
+                  "id": "109836d8-3e45-4a46-b320-1f41f1efc4b4"
+                },
+                {
+                  "group": "left",
+                  "id": "6d43c748-c080-441d-831c-a3d97ec3f52a"
+                }
+              ]
+            },
+            "id": "42c92395-7c2f-4295-9dd0-2ea51dba62d8",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Admin",
+              "description": "Privileged user; planned role.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "providesAuthentication": false,
+              "threats": []
+            }
+          },
+          {
+            "position": {
+              "x": 100,
+              "y": 190.00000000000023
+            },
+            "size": {
+              "width": 180,
+              "height": 100
+            },
+            "attrs": {
+              "text": {
+                "text": "React Web App"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "label": {
+                "text": "React Web App"
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "d6f4937d-ec91-4f4a-9fc0-69c666b65f76"
+                },
+                {
+                  "group": "right",
+                  "id": "77733c73-f8fb-43ed-a2a5-1a58f203dca7"
+                },
+                {
+                  "group": "bottom",
+                  "id": "c66023dc-396f-4225-aaa7-57de53b74920"
+                },
+                {
+                  "group": "left",
+                  "id": "506a7949-695d-4587-a461-3b1a1caa8096"
+                }
+              ]
+            },
+            "id": "93b39a11-8fd0-4c9b-ba01-197674741e74",
+            "data": {
+              "type": "tm.Process",
+              "name": "React Web App",
+              "description": "Browser client; untrusted input.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "5d3b4854-e200-424b-91cc-f9d77b632806",
+                  "title": "Client-side injection",
+                  "type": "Tampering",
+                  "status": "Open",
+                  "severity": "High",
+                  "description": "Untrusted input may alter rendered content.",
+                  "mitigation": "Safe rendering, input validation and ZAP checks.",
+                  "modelType": "STRIDE",
+                  "number": 2
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 430,
+              "y": 175
+            },
+            "size": {
+              "width": 200,
+              "height": 100
+            },
+            "attrs": {
+              "text": {
+                "text": "Expo Mobile App"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "label": {
+                "text": "Expo Mobile App"
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "06424383-4836-494d-af4b-6b0a0082a046"
+                },
+                {
+                  "group": "right",
+                  "id": "3c6d3c52-c5be-4ec1-83c2-c512934a41ab"
+                },
+                {
+                  "group": "bottom",
+                  "id": "50a28f73-97db-45f6-927b-d2b8903bdb0d"
+                },
+                {
+                  "group": "left",
+                  "id": "a3e81262-2902-41e6-9e30-80442aa0b75d"
+                }
+              ]
+            },
+            "id": "9646a5bc-d7cd-4387-a0ae-a4e3bd17cddc",
+            "data": {
+              "type": "tm.Process",
+              "name": "Expo Mobile App",
+              "description": "Mobile client; token storage planned.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "6c1708af-857d-422f-b487-d71a48e74f0a",
+                  "title": "Token exposure",
+                  "type": "Information disclosure",
+                  "status": "Open",
+                  "severity": "High",
+                  "description": "Tokens may leak through insecure device storage.",
+                  "mitigation": "Expo SecureStore; verify no plaintext token or logs.",
+                  "modelType": "STRIDE",
+                  "number": 3
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 260,
+              "y": 380
+            },
+            "size": {
+              "width": 180,
+              "height": 100
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "label": {
+                "text": "Laravel REST API"
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "899cee9c-4965-4050-b14d-9ae74bb06d01"
+                },
+                {
+                  "group": "right",
+                  "id": "31d2b852-a5fd-49ab-ac9a-e76dc1d731bb"
+                },
+                {
+                  "group": "bottom",
+                  "id": "a6ef2f5f-2f4c-46cf-b584-7d4dff0ed0d1"
+                },
+                {
+                  "group": "left",
+                  "id": "08e8c939-b8cf-4860-8b4d-dc3cc4578b53"
+                }
+              ]
+            },
+            "id": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
+            "data": {
+              "type": "tm.Process",
+              "name": "Laravel REST API",
+              "description": "Sanctum authentication and authorization; planned HTTPS ingress.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "64cdaeaa-df76-4c17-8d09-79b66ebd1505",
+                  "title": "Broken object authorization",
+                  "type": "Elevation of privilege",
+                  "status": "Open",
+                  "severity": "High",
+                  "description": "A user may access another patient record.",
+                  "mitigation": "Laravel policies and negative authorization tests (P3).",
+                  "modelType": "STRIDE",
+                  "number": 4
+                },
+                {
+                  "id": "33c2d6f6-21d8-4e27-aef3-096861b9da0b",
+                  "title": "Request flooding",
+                  "type": "Denial of service",
+                  "status": "Open",
+                  "severity": "High",
+                  "description": "Repeated requests exhaust resources.",
+                  "mitigation": "Rate limiting and monitoring (P5).",
+                  "modelType": "STRIDE",
+                  "number": 5
+                },
+                {
+                  "id": "0e20bed4-3992-41d1-ba7b-f2a3a647b865",
+                  "title": "Missing audit trail",
+                  "type": "Repudiation",
+                  "status": "Open",
+                  "severity": "High",
+                  "description": "Sensitive actions cannot be attributed.",
+                  "mitigation": "Record actor, action and timestamp without sensitive payloads.",
+                  "modelType": "STRIDE",
+                  "number": 6
+                },
+                {
+                  "id": "c5a65c31-a297-415c-ad42-4f8c7541c079",
+                  "title": "Unsafe database input",
+                  "type": "Tampering",
+                  "status": "Open",
+                  "severity": "High",
+                  "description": "Unvalidated input may change data unexpectedly.",
+                  "mitigation": "Validation, parameterized queries, SAST and tests.",
+                  "modelType": "STRIDE",
+                  "number": 7
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 260,
+              "y": 600
+            },
+            "size": {
+              "width": 180,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "PostgreSQL"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "label": {
+                "text": "PostgreSQL"
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "5ae3d65e-d042-4670-909d-4176c38398c7"
+                },
+                {
+                  "group": "right",
+                  "id": "30c8fda1-4c1e-40ab-a553-4917eee25088"
+                },
+                {
+                  "group": "bottom",
+                  "id": "03de26a1-5519-4170-8b83-49189cd65e48"
+                },
+                {
+                  "group": "left",
+                  "id": "836ec821-9fa9-4a9f-94b9-a48dfa3d00d8"
+                }
+              ]
+            },
+            "id": "529f8661-eed9-4b36-af35-688225f478b3",
+            "data": {
+              "type": "tm.Store",
+              "name": "PostgreSQL",
+              "description": "Private database; medical records and account data.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isALog": false,
+              "isEncrypted": false,
+              "isSigned": false,
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threats": [
+                {
+                  "id": "0472abc0-eb4b-4898-ad42-12f516a84fd0",
+                  "title": "Database exposure",
+                  "type": "Information disclosure",
+                  "status": "Open",
+                  "severity": "High",
+                  "description": "Public access or excessive privileges exposes records.",
+                  "mitigation": "Private network, least privilege, protected backups and access tests.",
+                  "modelType": "STRIDE",
+                  "number": 8
+                }
+              ]
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Login / records",
+              "description": "Planned data flow; protocol and controls to verify.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "User interaction",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "Login / records"
+            ],
+            "id": "150c7932-b381-4b84-8a41-6e58b8293625",
+            "source": {
+              "cell": "5a4369a7-3a0a-4f89-af3b-a30789d14369",
+              "port": "ded6a610-148d-43c5-8db4-acfc0f675bb3"
+            },
+            "target": {
+              "cell": "93b39a11-8fd0-4c9b-ba01-197674741e74",
+              "port": "d6f4937d-ec91-4f4a-9fc0-69c666b65f76"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Login / records",
+              "description": "Planned data flow; protocol and controls to verify.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "User interaction",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "Login / records"
+            ],
+            "id": "07f91a1e-ffd8-483a-b394-8c047b5bf115",
+            "source": {
+              "cell": "5a4369a7-3a0a-4f89-af3b-a30789d14369",
+              "port": "e487645e-cfff-4960-a6f7-8fdc42ba4b43"
+            },
+            "target": {
+              "cell": "9646a5bc-d7cd-4387-a0ae-a4e3bd17cddc",
+              "port": "a3e81262-2902-41e6-9e30-80442aa0b75d"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Clinical access",
+              "description": "Planned data flow; protocol and controls to verify.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "User interaction",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "Clinical access"
+            ],
+            "id": "9bb8b0a5-61e5-4869-aaa3-5fa3e8691718",
+            "source": {
+              "cell": "c303179b-7343-42b7-b842-52ffd1186a73",
+              "port": "337aa5ca-d5c6-4def-93bf-cbf1f80685ec"
+            },
+            "target": {
+              "cell": "93b39a11-8fd0-4c9b-ba01-197674741e74",
+              "port": "d6f4937d-ec91-4f4a-9fc0-69c666b65f76"
+            },
+            "vertices": [
+              {
+                "x": 230,
+                "y": 120
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "classic",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Administration",
+              "description": "Planned data flow; protocol and controls to verify.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "User interaction",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "Administration"
+                  }
+                }
+              }
+            ],
+            "id": "1bfb48aa-cfe6-4e78-99de-1a5b7e713d1a",
+            "source": {
+              "cell": "42c92395-7c2f-4295-9dd0-2ea51dba62d8",
+              "port": "109836d8-3e45-4a46-b320-1f41f1efc4b4"
+            },
+            "target": {
+              "cell": "93b39a11-8fd0-4c9b-ba01-197674741e74",
+              "port": "d6f4937d-ec91-4f4a-9fc0-69c666b65f76"
+            },
+            "vertices": [
+              {
+                "x": 410,
+                "y": 160
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "classic",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "HTTPS / JSON",
+              "description": "Planned data flow; protocol and controls to verify.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS (planned)",
+              "threats": [
+                {
+                  "id": "315f0d1e-4806-45b3-ac33-f21db4c5ba29",
+                  "title": "Traffic interception",
+                  "type": "Information disclosure",
+                  "status": "Open",
+                  "severity": "High",
+                  "description": "Unprotected transport could expose credentials or records.",
+                  "mitigation": "Enforce HTTPS and validate TLS.",
+                  "modelType": "STRIDE",
+                  "number": 9
+                }
+              ],
+              "trustBoundaryIds": [
+                "6fc2f380-f22e-447a-80d4-821452aa972c"
+              ]
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "HTTPS / JSON"
+                  }
+                }
+              }
+            ],
+            "id": "572f72de-950a-446b-a110-14a976236730",
+            "source": {
+              "cell": "93b39a11-8fd0-4c9b-ba01-197674741e74",
+              "port": "c66023dc-396f-4225-aaa7-57de53b74920"
+            },
+            "target": {
+              "cell": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
+              "port": "899cee9c-4965-4050-b14d-9ae74bb06d01"
+            },
+            "vertices": [
+              {
+                "x": 270,
+                "y": 330
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "classic",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "HTTPS / JSON",
+              "description": "Planned data flow; protocol and controls to verify.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS (planned)",
+              "threats": [],
+              "trustBoundaryIds": [
+                "6fc2f380-f22e-447a-80d4-821452aa972c"
+              ]
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "HTTPS / JSON"
+                  }
+                }
+              }
+            ],
+            "id": "61ad6867-163b-47dc-bfcc-33090bd8c7a6",
+            "source": {
+              "cell": "9646a5bc-d7cd-4387-a0ae-a4e3bd17cddc",
+              "port": "50a28f73-97db-45f6-927b-d2b8903bdb0d"
+            },
+            "target": {
+              "cell": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
+              "port": "899cee9c-4965-4050-b14d-9ae74bb06d01"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "classic",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 3,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "SQL / results",
+              "description": "Planned data flow; protocol and controls to verify.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "PostgreSQL",
+              "threats": [
+                {
+                  "id": "8b46330e-52c2-47f9-b2f5-95007de727c8",
+                  "title": "Database traffic manipulation",
+                  "type": "Tampering",
+                  "status": "Open",
+                  "severity": "High",
+                  "description": "Untrusted access to internal database traffic may alter data.",
+                  "mitigation": "Restrict network access and configure TLS where required.",
+                  "modelType": "STRIDE",
+                  "number": 10
+                }
+              ],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "SQL / results"
+                  }
+                }
+              }
+            ],
+            "id": "faf8cde2-e081-44f1-ba7d-7d6fb838e68f",
+            "source": {
+              "cell": "a83f4cd0-5750-42f8-8bd1-68b112d0c198",
+              "port": "a6ef2f5f-2f4c-46cf-b584-7d4dff0ed0d1"
+            },
+            "target": {
+              "cell": "529f8661-eed9-4b36-af35-688225f478b3",
+              "port": "5ae3d65e-d042-4670-909d-4176c38398c7"
+            }
+          }
+        ],
+        "description": "Draft V1: planned architecture; all mitigations require verification. Role-to-client access assumptions require team confirmation."
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "SecureClinic Team",
+    "threatTop": 10
+  }
+}
