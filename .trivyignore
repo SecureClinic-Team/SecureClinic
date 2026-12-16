@@ -1,0 +1,7 @@
+# Trivy ignore list for SecureClinic (P4 — Vulnerability scanning)
+# Policy: no CVE is ignored by default.
+# Any temporary exception MUST be justified with:
+#   - CVE ID
+#   - Reason (false positive or mitigating control)
+#   - Expiration date (exp:YYYY-MM-DD)
+#   - Linked GitHub issue and PR review approval

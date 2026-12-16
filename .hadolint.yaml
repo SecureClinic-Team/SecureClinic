@@ -1,0 +1,9 @@
+# Hadolint configuration for SecureClinic (P4 — Container security)
+# Block CI on warning and error severities (e.g. untagged/latest base images, root user, ADD instead of COPY).
+failure-threshold: warning
+
+ignored:
+  # Alpine Linux removes older patch versions from apk repositories quickly;
+  # pinning exact apk versions breaks reproducible builds. Base images remain
+  # strictly pinned by version and are scanned for CVEs by Trivy.
+  - DL3018
