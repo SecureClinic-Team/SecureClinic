@@ -1,6 +1,7 @@
-FROM php:8.3.37-fpm-alpine3.23 AS php-runtime
+FROM php:8.3.37-fpm-alpine3.25 AS php-runtime
 
-RUN apk add --no-cache libpq \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache libpq \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS postgresql-dev \
     && docker-php-ext-install -j"$(nproc)" pdo_pgsql opcache \
     && apk del .build-deps \
