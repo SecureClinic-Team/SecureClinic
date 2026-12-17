@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react'
 import Message from './Message.tsx'
 
 type Props = {
   caption: string
   columns: string[]
-  rows: string[][]
+  rows: ReactNode[][] // chaque case : du texte, ou un bouton
   emptyText: string
 }
 

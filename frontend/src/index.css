@@ -522,3 +522,103 @@ td {
 .dev-buttons button:hover {
   background: var(--bg);
 }
+
+/* ---------- Écrans : cartes, formulaire de réservation, listes déroulantes ---------- */
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.booking-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.booking-form button {
+  margin: 0;
+  padding: 0 20px;
+}
+
+select {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+select:disabled,
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:disabled:hover {
+  background: var(--action);
+}
+
+button.small:disabled:hover {
+  background: var(--surface);
+}
+
+@media (max-width: 700px) {
+  .booking-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Dossier médical : liste d'entrées dépliables ---------- */
+
+.record-list {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record-list details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.record-list summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+}
+
+.record-title {
+  font-weight: 600;
+}
+
+.record-date {
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.record-list details p {
+  padding: 0 20px 16px;
+  color: var(--text-muted);
+}
