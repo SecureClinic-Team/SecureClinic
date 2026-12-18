@@ -1,4 +1,4 @@
-location             = "westeurope"
+location             = "northcentralus"
 admin_ssh_public_key = "ssh-ed25519 REMPLACER_PAR_LA_CLE_PUBLIQUE"
 
 # Optional settings. Confirm region, SKU availability and trial costs first.
