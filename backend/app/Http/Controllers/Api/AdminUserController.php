@@ -35,7 +35,7 @@ class AdminUserController extends Controller
             ->paginate($perPage);
 
         // Remove sensitive fields
-        $users->getCollection()->transform(function ($user) {
+        $users->getCollection()->transform(function (User $user) {
             return [
                 'id' => $user->id,
                 'name' => $user->name,

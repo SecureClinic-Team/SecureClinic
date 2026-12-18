@@ -160,7 +160,9 @@ class User extends Authenticatable
      */
     public function isLocked(): bool
     {
-        return $this->locked_until !== null && $this->locked_until->isFuture();
+        return $this->locked_until !== null 
+            && $this->locked_until instanceof \Illuminate\Support\Carbon 
+            && $this->locked_until->isFuture();
     }
 
     /**

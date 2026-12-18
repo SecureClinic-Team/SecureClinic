@@ -14,7 +14,7 @@ class MfaController extends Controller
         private TotpService $totpService,
         private AuditService $auditService
     ) {
-        $this->middleware('auth:sanctum');
+        // Middleware auth:sanctum est appliqué dans les routes
     }
 
     /**
