@@ -3,41 +3,100 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PatientRecordResource;
+use App\Models\MedicalAccessLog;
+use App\Models\PatientRecord;
 use App\Models\User;
+use App\Services\MedicalAccessLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 class PatientRecordController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function __construct(
+        private readonly MedicalAccessLogger $accessLogger,
+    ) {}
+
+    public function index(Request $request): AnonymousResourceCollection
     {
         $user = $this->authenticatedUser($request);
-        $records = $user->patientRecords()->get(['id', 'title', 'details', 'created_at']);
+        $records = $user->patientRecords()
+            ->with('doctor:id,name')
+            ->latest('id')
+            ->get();
 
-        return response()->json(['data' => $records]);
+        $this->accessLogger->record(
+            $request,
+            $user,
+            $user->id,
+            'patient_record',
+            null,
+            'list',
+            MedicalAccessLog::OUTCOME_ALLOWED,
+        );
+
+        return PatientRecordResource::collection($records);
     }
 
     public function store(Request $request): JsonResponse
     {
+        $user = $this->authenticatedUser($request);
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'details' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $record = $this->authenticatedUser($request)->patientRecords()->create($validated);
+        $record = $user->patientRecords()->create($validated);
 
-        return response()->json([
-            'data' => $record->only(['id', 'title', 'details', 'created_at']),
-        ], 201);
+        $this->accessLogger->record(
+            $request,
+            $user,
+            $user->id,
+            'patient_record',
+            $record->id,
+            'create',
+            MedicalAccessLog::OUTCOME_ALLOWED,
+        );
+
+        return (new PatientRecordResource($record->load('doctor:id,name')))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function show(Request $request, int $record): JsonResponse
     {
-        $patientRecord = $this->authenticatedUser($request)
-            ->patientRecords()
-            ->findOrFail($record, ['id', 'title', 'details', 'created_at']);
+        $user = $this->authenticatedUser($request);
+        $patientRecord = PatientRecord::query()
+            ->with('doctor:id,name')
+            ->find($record);
 
-        return response()->json(['data' => $patientRecord]);
+        if (! $patientRecord instanceof PatientRecord || Gate::forUser($user)->denies('viewOwn', $patientRecord)) {
+            $this->accessLogger->record(
+                $request,
+                $user,
+                $patientRecord?->user_id,
+                'patient_record',
+                $record,
+                'read',
+                MedicalAccessLog::OUTCOME_DENIED,
+            );
+
+            abort(404);
+        }
+
+        $this->accessLogger->record(
+            $request,
+            $user,
+            $patientRecord->user_id,
+            'patient_record',
+            $patientRecord->id,
+            'read',
+            MedicalAccessLog::OUTCOME_ALLOWED,
+        );
+
+        return (new PatientRecordResource($patientRecord))->response();
     }
 
     private function authenticatedUser(Request $request): User
