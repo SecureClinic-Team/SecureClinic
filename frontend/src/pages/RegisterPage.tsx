@@ -3,12 +3,14 @@ import { Link } from 'react-router'
 import AuthLayout from '../components/AuthLayout.tsx'
 import EmailField from '../components/EmailField.tsx'
 import TextField from '../components/TextField.tsx'
+import { useLang } from '../i18n/useLang.ts'
 
 const MIN_PASSWORD_LENGTH = 12
 
 // Inscription réservée aux patients : aucun champ de rôle, le serveur l'impose.
 // Ces contrôles aident l'utilisateur. L'API doit les refaire de son côté.
 export default function RegisterPage() {
+  const { t } = useLang()
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const [notice, setNotice] = useState('')
@@ -19,7 +21,7 @@ export default function RegisterPage() {
     if (password !== confirmation) return
     // TODO : appeler l'API Laravel et afficher une réponse neutre
     // (ne jamais révéler si l'adresse e-mail existe déjà).
-    setNotice("L'inscription n'est pas encore disponible")
+    setNotice(t("L'inscription n'est pas encore disponible"))
   }
 
   return (
@@ -33,7 +35,7 @@ export default function RegisterPage() {
           name="password"
           autoComplete="new-password"
           minLength={MIN_PASSWORD_LENGTH}
-          hint={`${MIN_PASSWORD_LENGTH} caractères minimum`}
+          hint={t('{n} caractères minimum', { n: MIN_PASSWORD_LENGTH })}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
@@ -48,16 +50,16 @@ export default function RegisterPage() {
         />
         {mismatch && (
           <p className="error" role="alert">
-            Les deux mots de passe sont différents
+            {t('Les deux mots de passe sont différents')}
           </p>
         )}
-        <button type="submit">Créer mon compte</button>
+        <button type="submit">{t('Créer mon compte')}</button>
         <p className="notice" role="status">
           {notice}
         </p>
       </form>
       <p className="switch">
-        Déjà inscrit ? <Link to="/connexion">Se connecter</Link>
+        {t('Déjà inscrit ?')} <Link to="/connexion">{t('Se connecter')}</Link>
       </p>
     </AuthLayout>
   )

@@ -11,11 +11,35 @@
   --slot: #4a69c4;
   --highlight: #e32b1f; /* rouge : décor uniquement */
   --danger: #b3140c; /* rouge des erreurs, lisible sur fond clair */
+  --on-action: #ffffff; /* texte du bouton principal */
+  --bar: rgb(255 255 255 / 0.88); /* barre du haut */
+  --track: rgb(11 13 16 / 0.06); /* piste du menu en pilule */
+  --marker: #ffffff; /* pastille du menu en pilule */
+  --input-h: 44px; /* hauteur des champs et des boutons ; plus grande sur la connexion */
 
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Segoe UI', Tahoma, system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
   line-height: 1.5;
+  color-scheme: light;
+}
+
+/* Thème sombre : mêmes noms, autres valeurs. Tout le reste du CSS les réutilise. */
+:root[data-theme='dark'] {
+  --bg: #0c0f13;
+  --surface: #151a20;
+  --line: #2c353f;
+  --text: #e8ecf0;
+  --text-muted: #9aa6b2;
+  --accent: #8aa4f2; /* bleu plus clair : reste lisible sur fond sombre */
+  --action: #e8ecf0;
+  --action-hover: #c9d1d9;
+  --on-action: #0b0d10;
+  --danger: #ff7a70;
+  --bar: rgb(21 26 32 / 0.88);
+  --track: rgb(255 255 255 / 0.08);
+  --marker: #2a323c;
+  color-scheme: dark;
 }
 
 * {
@@ -48,7 +72,7 @@ dd {
 
 .auth-content {
   width: 100%;
-  max-width: 360px;
+  max-width: 420px;
   margin: auto;
   padding: 32px 0;
 }
@@ -72,6 +96,7 @@ form {
 .field {
   display: grid;
   gap: 4px;
+  min-width: 0;
 }
 
 label {
@@ -81,7 +106,7 @@ label {
 
 input,
 button {
-  height: 44px;
+  height: var(--input-h);
   border-radius: 8px;
   font: inherit;
 }
@@ -138,7 +163,7 @@ button {
   margin-top: 8px;
   border: 0;
   background: var(--action);
-  color: #fff;
+  color: var(--on-action);
   font-weight: 500;
   cursor: pointer;
   transition: background-color 120ms ease;
@@ -181,9 +206,11 @@ a {
 .auth-aside {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   gap: 32px;
-  padding: 48px max(32px, 6%);
+  margin: 16px;
+  padding: 40px;
+  border-radius: 24px;
   background: var(--panel);
   color: #fff;
 }
@@ -229,11 +256,27 @@ a {
   }
 }
 
-.promo-list {
+.promo-cards {
   display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-left: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.promo-card {
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.1);
+  font-size: 14px;
+}
+
+.promo-card p:first-child {
+  font-weight: 500;
+}
+
+.promo-card p:last-child {
+  margin-top: 4px;
+  color: rgb(255 255 255 / 0.85);
 }
 
 /* Fenêtre basse (portable) : moins d'espace vertical pour éviter le défilement.
@@ -255,9 +298,8 @@ a {
     gap: 12px;
   }
 
-  input,
-  button {
-    height: 40px;
+  .auth {
+    --input-h: 44px;
   }
 
   button {
@@ -270,7 +312,7 @@ a {
 
   .auth-aside {
     gap: 20px;
-    padding-block: 24px;
+    padding: 24px 32px;
   }
 
   .slot {
@@ -299,8 +341,9 @@ a {
   position: sticky;
   top: 0;
   z-index: 10;
-  border-bottom: 1px solid var(--line);
-  background: rgb(244 246 248 / 0.75);
+  /* Barre blanche sur fond gris : le contraste sépare la barre du contenu, sans trait dur */
+  background: var(--bar);
+  box-shadow: 0 1px 2px rgb(11 13 16 / 0.05), 0 8px 24px rgb(11 13 16 / 0.06);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);
   backdrop-filter: blur(16px) saturate(1.5);
 }
@@ -336,7 +379,7 @@ a {
 .pill-nav {
   padding: 3px;
   border-radius: 999px;
-  background: rgb(11 13 16 / 0.06);
+  background: var(--track);
 }
 
 .pill-list {
@@ -367,7 +410,7 @@ a {
   bottom: 0;
   left: 0;
   border-radius: 999px;
-  background: #fff;
+  background: var(--marker);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 0 0 1px rgb(11 13 16 / 0.05);
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -381,7 +424,7 @@ a {
 .user-text {
   font-size: 14px;
   line-height: 1.3;
-  text-align: right;
+  text-align: end;
 }
 
 /* Petit bouton, pour la barre */
@@ -415,7 +458,7 @@ button.small:hover {
   border-top: 1px solid var(--line);
   color: var(--text-muted);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -445,7 +488,7 @@ button.small:hover {
 @media (max-width: 900px) {
   .desktop-only,
   .user-text,
-  .topbar-user > button:not(.menu-button) {
+  .topbar-user > button:not(.menu-button):not(.theme-toggle) {
     display: none;
   }
 
@@ -465,23 +508,77 @@ button.small:hover {
   color: var(--danger);
 }
 
-table {
-  width: 100%;
+/* La carte contient le titre et le tableau : coins arrondis et une seule bordure */
+.table-card {
   margin-top: 16px;
-  border-collapse: collapse;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-x: auto; /* petit écran : le tableau défile dans sa carte, il n'est plus coupé */
   background: var(--surface);
 }
 
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
 caption {
-  text-align: left;
+  padding: 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, var(--surface));
+  text-align: start;
+  font-size: 15px;
   font-weight: 600;
 }
 
 th,
 td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
+  padding: 12px 16px;
+  white-space: nowrap; /* une date reste sur une seule ligne */
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, var(--surface));
+  text-align: start;
+}
+
+th {
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover td {
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+}
+
+/* Statut : pastille de couleur + mot */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.dot-info {
+  background: var(--accent);
+}
+
+.dot-good {
+  background: #1d7a52;
+}
+
+.dot-bad {
+  background: var(--danger);
 }
 
 /* Pages 404 et accès refusé */
@@ -543,17 +640,163 @@ h2 {
 
 .booking-form {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  align-items: end;
-  gap: 12px;
+  gap: 16px;
 }
 
-.booking-form button {
+.booking-empty {
+  padding: 32px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.booking-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.booking-footer p {
+  display: grid;
+}
+
+.booking-footer button {
   margin: 0;
   padding: 0 20px;
 }
 
+/* ---------- Calendrier de réservation : le mois à gauche, les heures à droite ---------- */
+
+.cal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 24px;
+}
+
+.cal button {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.cal button:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.cal h3 {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cal-head h3 {
+  text-transform: capitalize; /* « décembre 2026 » devient « Décembre 2026 » */
+}
+
+.cal-nav {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cal-weekday {
+  padding: 4px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cal-day {
+  position: relative;
+  height: 40px;
+  padding: 0;
+  border-color: transparent !important;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-day:disabled {
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.cal-day.is-today {
+  border-color: var(--accent) !important;
+}
+
+.cal-day[aria-pressed='true'],
+.cal-slot[aria-checked='true'] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.cal .cal-day[aria-pressed='true']:hover,
+.cal .cal-slot[aria-checked='true']:hover {
+  background: var(--action-hover);
+}
+
+.cal-dot {
+  position: absolute;
+  bottom: 5px;
+  inset-inline-start: 50%;
+  width: 4px;
+  height: 4px;
+  margin-inline-start: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.cal-day[aria-pressed='true'] .cal-dot {
+  background: var(--on-action);
+}
+
+.cal-times {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--line);
+}
+
+.cal-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cal-slot {
+  height: 40px;
+  padding: 0;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
 select {
+  width: 100%;
+  min-width: 0; /* une liste aux options longues ne doit pas sortir de sa carte */
   height: 44px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -563,23 +806,38 @@ select {
   font: inherit;
 }
 
-select:disabled,
-button:disabled {
+select:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-button:disabled:hover {
-  background: var(--action);
+/* Bouton inactif : plus léger qu'un bouton noir à moitié transparent */
+button:disabled {
+  background: color-mix(in srgb, var(--line) 50%, var(--surface));
+  color: var(--text-muted);
+  cursor: not-allowed;
 }
 
+button:disabled:hover {
+  background: color-mix(in srgb, var(--line) 50%, var(--surface));
+}
+
+button.small:disabled,
 button.small:disabled:hover {
   background: var(--surface);
+  color: var(--text-muted);
+  opacity: 0.6;
 }
 
 @media (max-width: 700px) {
-  .booking-form {
+  .cal {
     grid-template-columns: 1fr;
+  }
+
+  .cal-times {
+    padding: 16px 0 0;
+    border-top: 1px solid var(--line);
+    border-inline-start: 0;
   }
 }
 
@@ -609,7 +867,7 @@ button.small:disabled:hover {
 }
 
 .record-title {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .record-date {
@@ -621,4 +879,340 @@ button.small:disabled:hover {
 .record-list details p {
   padding: 0 20px 16px;
   color: var(--text-muted);
+}
+
+/* ---------- Profil, indicateurs, filtre, zone de texte ---------- */
+
+.info-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 12px 0 0;
+}
+
+.info-list dt {
+  color: var(--text-muted);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 16px 0 0;
+}
+
+.stat-card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.stat-card dt {
+  min-height: 2.8em; /* deux lignes : les chiffres restent alignés d'une carte à l'autre */
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.stat-value {
+  margin: 8px 0 0;
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.stat-note {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.filter {
+  max-width: 260px;
+  margin: 16px 0;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font: inherit;
+  color: var(--text);
+  resize: vertical;
+}
+
+h3 {
+  margin: 24px 0 8px;
+  font-size: 16px;
+}
+
+/* ---------- Remarque (composant Note) ---------- */
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.note strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.note p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.note-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--text);
+}
+
+/* Ligne grisée : texte plus clair (le contraste reste lisible) et fond léger */
+.muted-row td {
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+/* Titre de page : un peu plus petit dans l'application, avec de l'air dessous */
+.app-content h1 {
+  margin-bottom: 24px;
+  font-size: 24px;
+}
+
+/* ---------- Prochain rendez-vous : la seule carte colorée de l'écran ---------- */
+
+.next-card {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--panel);
+  color: #fff;
+}
+
+.next-card h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.next-date {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.next-doctor {
+  color: rgb(255 255 255 / 0.85);
+}
+
+@media (max-width: 700px) {
+  .next-date {
+    font-size: 22px;
+  }
+}
+
+/* ---------- Connexion et inscription : champs et boutons arrondis, plus grands ---------- */
+
+.auth {
+  --input-h: 52px;
+}
+
+.auth-content h1 {
+  font-size: clamp(32px, 2vw + 20px, 44px);
+  line-height: 1.1;
+}
+
+.auth input,
+.auth button[type='submit'] {
+  border-radius: 16px;
+}
+
+.auth .field:focus-within input {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+}
+
+/* Bouton œil : posé dans le champ, à droite, à hauteur de la zone de saisie */
+.has-toggle input {
+  padding-inline-end: 52px;
+}
+
+.toggle-password {
+  position: absolute;
+  top: calc(25px + (var(--input-h) - 36px) / 2);
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.toggle-password:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Entrée en douceur : un seul mouvement à l'ouverture de la page */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.auth-content > :not(form),
+.auth-content form > * {
+  animation: rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-content > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.auth-content form > :nth-child(1) {
+  animation-delay: 120ms;
+}
+
+.auth-content form > :nth-child(2) {
+  animation-delay: 180ms;
+}
+
+.auth-content form > :nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.auth-content form > :nth-child(4) {
+  animation-delay: 300ms;
+}
+
+.auth-content > .switch {
+  animation-delay: 360ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-content > :not(form),
+  .auth-content form > * {
+    animation: none;
+  }
+}
+
+/* ---------- Bouton clair/sombre et vague d'encre ---------- */
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.theme-toggle:hover {
+  background: var(--bg);
+}
+
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Le nouveau thème grandit depuis le bouton (voir theme.ts) : on coupe le fondu par défaut */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* Le libellé d'un petit bouton reste sur une seule ligne */
+button.small {
+  white-space: nowrap;
+}
+
+/* ---------- Langues : choix de la langue et lecture de droite à gauche ---------- */
+
+.lang-switch {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.lang-switch button {
+  width: auto;
+  min-width: 38px;
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lang-switch button:hover {
+  color: var(--text);
+}
+
+.lang-switch button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.auth-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Les flèches du calendrier se retournent quand la page se lit de droite à gauche */
+:root[dir='rtl'] .cal-nav {
+  rotate: 180deg;
+}
+
+/* L'arabe est écrit en lettres liées : pas d'espacement entre les lettres */
+:lang(ar) {
+  letter-spacing: 0;
+}
+
+/* Sur un petit téléphone, la barre garde seulement le logo : le nom ne tient pas avec la langue et le thème */
+@media (max-width: 480px) {
+  .brand-link .brand {
+    display: none;
+  }
 }

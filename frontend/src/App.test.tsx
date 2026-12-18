@@ -46,7 +46,7 @@ test('la racine envoie un visiteur vers la connexion', () => {
 
 test("l'inscription ne permet pas de choisir un rôle", () => {
   renderAt('/inscription')
-  const fields = [...document.querySelectorAll('input, select')].map((el) => el.getAttribute('name'))
+  const fields = [...document.querySelectorAll('form input, form select')].map((el) => el.getAttribute('name'))
   expect(fields).toEqual(['name', 'email', 'password', 'password_confirmation'])
 })
 

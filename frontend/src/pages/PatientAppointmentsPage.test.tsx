@@ -49,11 +49,31 @@ test('annuler un rendez-vous le passe au statut Annulé', async () => {
 test('réserver un créneau ajoute un rendez-vous', async () => {
   await tableRows()
   fireEvent.change(screen.getByLabelText('Médecin'), { target: { value: '1' } })
-  // les créneaux arrivent après le choix du médecin
-  const slotSelect = screen.getByLabelText('Créneau') as HTMLSelectElement
-  await screen.findAllByRole('option', { name: /\d{2}:\d{2}/ })
-  fireEvent.change(slotSelect, { target: { value: slotSelect.options[1].value } })
+  // les créneaux arrivent après le choix du médecin : on choisit un jour, puis une heure
+  const day = (await screen.findAllByRole('button', { pressed: false })).find(
+    (button) => button.classList.contains('cal-day') && !(button as HTMLButtonElement).disabled,
+  )!
+  fireEvent.click(day)
+  fireEvent.click((await screen.findAllByRole('radio'))[0])
   fireEvent.click(screen.getByRole('button', { name: 'Réserver' }))
   expect((await screen.findByText('Rendez-vous réservé.')).textContent).toBe('Rendez-vous réservé.')
   expect(await tableRows()).toHaveLength(5)
+})
+
+test('un rendez-vous annulé est grisé, pas les autres', async () => {
+  const rows = await tableRows()
+  const muted = rows.filter((row) => row.classList.contains('muted-row'))
+  expect(muted).toHaveLength(1)
+  expect(muted[0].textContent).toContain('Annulé')
+})
+
+test('la carte « Prochain rendez-vous » montre le rendez-vous à venir le plus proche', async () => {
+  const card = await screen.findByRole('region', { name: /Prochain rendez-vous/ })
+  expect(card.textContent).toContain('Dr Karim Idrissi') // celui dans 5 h, pas celui dans 3 jours
+  expect(card.textContent).toMatch(/dans 5 heures/)
+})
+
+test('les tableaux défilent au clavier au lieu d\'être coupés', async () => {
+  const region = await screen.findByRole('region', { name: 'Liste de mes rendez-vous' })
+  expect(region.getAttribute('tabindex')).toBe('0')
 })

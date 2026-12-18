@@ -7,13 +7,19 @@ import '@fontsource/ibm-plex-sans/600.css'
 import './index.css'
 import App from './App.tsx'
 import AuthProvider from './auth/AuthProvider.tsx'
+import LangProvider from './i18n/LangProvider.tsx'
+import { applyStoredTheme } from './theme.ts'
+
+applyStoredTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <LangProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </LangProvider>
     </BrowserRouter>
   </StrictMode>,
 )

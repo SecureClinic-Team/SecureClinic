@@ -10,11 +10,18 @@ import {
   type Doctor,
 } from '../api/appointments.ts'
 import { GENERIC_ERROR } from '../api/client.ts'
+import BookingCalendar from '../components/BookingCalendar.tsx'
 import Message from '../components/Message.tsx'
+import Note from '../components/Note.tsx'
+import Status from '../components/Status.tsx'
 import Table from '../components/Table.tsx'
+import { useLang } from '../i18n/useLang.ts'
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeStyle: 'short' })
-const formatDate = (iso: string) => dateFormat.format(new Date(iso))
+// « dans 5 heures », « dans 3 jours » : le temps qu'il reste avant le rendez-vous.
+function timeUntil(iso: string, relative: Intl.RelativeTimeFormat): string {
+  const hours = Math.round((new Date(iso).getTime() - Date.now()) / (60 * 60 * 1000))
+  return hours < 48 ? relative.format(hours, 'hour') : relative.format(Math.round(hours / 24), 'day')
+}
 
 function statusLabel(appointment: Appointment): string {
   if (appointment.status === 'cancelled') return 'Annulé'
@@ -23,6 +30,8 @@ function statusLabel(appointment: Appointment): string {
 
 // L'écran « Mes rendez-vous » du patient : la liste, l'annulation et la réservation.
 export default function PatientAppointmentsPage() {
+  const { t, locale, formatDateTime: formatDate } = useLang()
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
   const [appointments, setAppointments] = useState<Appointment[] | null>(null)
   const [doctors, setDoctors] = useState<Doctor[]>([])
   const [error, setError] = useState('')
@@ -33,7 +42,6 @@ export default function PatientAppointmentsPage() {
   const [slots, setSlots] = useState<string[]>([])
   const [slot, setSlot] = useState('')
   const doctorFieldId = useId()
-  const slotFieldId = useId()
 
   // Charge (ou recharge) la liste. Toute erreur donne le même message générique.
   function refresh() {
@@ -65,7 +73,7 @@ export default function PatientAppointmentsPage() {
     setNotice('')
     try {
       await bookAppointment(Number(doctorId), slot)
-      setNotice('Rendez-vous réservé.')
+      setNotice(t('Rendez-vous réservé.'))
       handleDoctorChange('')
       await refresh()
     } catch {
@@ -78,27 +86,32 @@ export default function PatientAppointmentsPage() {
     setNotice('')
     try {
       await cancelAppointment(appointment.id)
-      setNotice('Rendez-vous annulé.')
+      setNotice(t('Rendez-vous annulé.'))
       await refresh()
     } catch {
       setError(GENERIC_ERROR)
     }
   }
 
+  // Le prochain rendez-vous : le plus proche parmi ceux qui sont prévus et à venir.
+  const next = (appointments ?? [])
+    .filter((a) => a.status === 'planned' && new Date(a.startsAt) > new Date())
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0]
+
   const rows = (appointments ?? []).map((appointment) => [
     appointment.doctor,
-    appointment.specialty,
+    t(appointment.specialty),
     formatDate(appointment.startsAt),
-    statusLabel(appointment),
+    <Status key="status" label={statusLabel(appointment)} />,
     appointment.status === 'planned' && new Date(appointment.startsAt) > new Date() ? (
       <button
         type="button"
         className="small"
         disabled={!canCancel(appointment)}
-        aria-label={`Annuler le rendez-vous du ${formatDate(appointment.startsAt)} avec ${appointment.doctor}`}
+        aria-label={t('Annuler le rendez-vous du {date} avec {doctor}', { date: formatDate(appointment.startsAt), doctor: appointment.doctor })}
         onClick={() => handleCancel(appointment)}
       >
-        Annuler
+        {t('Annuler')}
       </button>
     ) : (
       '—'
@@ -107,50 +120,54 @@ export default function PatientAppointmentsPage() {
 
   return (
     <>
-      <h1>Mes rendez-vous</h1>
+      <h1>{t('Mes rendez-vous')}</h1>
 
       {error && <Message kind="error">{error}</Message>}
       {notice && <Message kind="empty">{notice}</Message>}
 
+      {next && (
+        <section className="next-card" aria-labelledby="next-title">
+          <h2 id="next-title">{t('Prochain rendez-vous, {when}', { when: timeUntil(next.startsAt, relative) })}</h2>
+          <p className="next-date">{formatDate(next.startsAt)}</p>
+          <p className="next-doctor">
+            <bdi>{next.doctor}</bdi>, {t(next.specialty)}
+          </p>
+        </section>
+      )}
+
       <section className="card" aria-labelledby="booking-title">
-        <h2 id="booking-title">Prendre un rendez-vous</h2>
+        <h2 id="booking-title">{t('Prendre un rendez-vous')}</h2>
         <form className="booking-form" onSubmit={handleBook}>
           <div className="field">
-            <label htmlFor={doctorFieldId}>Médecin</label>
+            <label htmlFor={doctorFieldId}>{t('Médecin')}</label>
             <select
               id={doctorFieldId}
               value={doctorId}
               onChange={(event) => handleDoctorChange(event.target.value)}
               required
             >
-              <option value="">Choisir un médecin</option>
+              <option value="">{t('Choisir un médecin')}</option>
               {doctors.map((doctor) => (
                 <option key={doctor.id} value={doctor.id}>
-                  {doctor.name} ({doctor.specialty})
+                  {doctor.name} ({t(doctor.specialty)})
                 </option>
               ))}
             </select>
           </div>
-          <div className="field">
-            <label htmlFor={slotFieldId}>Créneau</label>
-            <select
-              id={slotFieldId}
-              value={slot}
-              onChange={(event) => setSlot(event.target.value)}
-              disabled={slots.length === 0}
-              required
-            >
-              <option value="">Choisir un créneau</option>
-              {slots.map((value) => (
-                <option key={value} value={value}>
-                  {formatDate(value)}
-                </option>
-              ))}
-            </select>
+          {doctorId === '' ? (
+            <p className="booking-empty">{t("Choisissez d'abord un médecin pour voir ses créneaux.")}</p>
+          ) : (
+            <BookingCalendar key={doctorId} slots={slots} value={slot} onChange={setSlot} />
+          )}
+          <div className="booking-footer">
+            <p>
+              <span className="hint">{t('Créneau choisi')}</span>
+              <strong>{slot === '' ? t('Aucun pour le moment') : formatDate(slot)}</strong>
+            </p>
+            <button type="submit" disabled={slot === ''}>
+              {t('Réserver')}
+            </button>
           </div>
-          <button type="submit" disabled={slot === ''}>
-            Réserver
-          </button>
         </form>
       </section>
 
@@ -162,9 +179,10 @@ export default function PatientAppointmentsPage() {
             caption="Liste de mes rendez-vous"
             columns={['Médecin', 'Spécialité', 'Date', 'Statut', 'Action']}
             rows={rows}
+            mutedRows={(appointments ?? []).map((a) => a.status === 'cancelled')}
             emptyText="Vous n'avez aucun rendez-vous."
           />
-          <p className="hint">Un rendez-vous ne peut plus être annulé moins de 24 h avant.</p>
+          <Note title="Annulation">Un rendez-vous ne peut plus être annulé moins de 24 h avant.</Note>
         </>
       )}
     </>

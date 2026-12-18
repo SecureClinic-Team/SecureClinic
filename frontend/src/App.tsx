@@ -4,20 +4,38 @@ import { useAuth } from './auth/useAuth.ts'
 import RequireRole from './auth/RequireRole.tsx'
 import { ROLE_LABELS, SCREENS, homePathOf, type Role } from './auth/screens.ts'
 import AppLayout from './components/AppLayout.tsx'
+import AdminAccountsPage from './pages/AdminAccountsPage.tsx'
+import AdminAuditPage from './pages/AdminAuditPage.tsx'
+import AdminIndicatorsPage from './pages/AdminIndicatorsPage.tsx'
+import DoctorAgendaPage from './pages/DoctorAgendaPage.tsx'
 import ComingSoonPage from './pages/ComingSoonPage.tsx'
 import ForbiddenPage from './pages/ForbiddenPage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import NotFoundPage from './pages/NotFoundPage.tsx'
 import PatientAppointmentsPage from './pages/PatientAppointmentsPage.tsx'
 import PatientRecordPage from './pages/PatientRecordPage.tsx'
+import DoctorPatientsPage from './pages/DoctorPatientsPage.tsx'
+import PatientPrescriptionsPage from './pages/PatientPrescriptionsPage.tsx'
+import PatientProfilePage from './pages/PatientProfilePage.tsx'
+import SecretaryAppointmentsPage from './pages/SecretaryAppointmentsPage.tsx'
+import SecretaryPatientsPage from './pages/SecretaryPatientsPage.tsx'
 import RegisterPage from './pages/RegisterPage.tsx'
 
 const ROLES = Object.keys(ROLE_LABELS) as Role[]
 
-// Les écrans déjà développés. Les autres affichent « bientôt disponible ».
+// Chaque chemin du menu et son écran. Un chemin sans écran affiche « bientôt disponible ».
 const PAGES: Record<string, ReactElement> = {
   '/patient/rendez-vous': <PatientAppointmentsPage />,
   '/patient/dossier': <PatientRecordPage />,
+  '/patient/ordonnances': <PatientPrescriptionsPage />,
+  '/patient/profil': <PatientProfilePage />,
+  '/medecin/agenda': <DoctorAgendaPage />,
+  '/medecin/patients': <DoctorPatientsPage />,
+  '/secretariat/rendez-vous': <SecretaryAppointmentsPage />,
+  '/secretariat/patients': <SecretaryPatientsPage />,
+  '/admin/comptes': <AdminAccountsPage />,
+  '/admin/audit': <AdminAuditPage />,
+  '/admin/indicateurs': <AdminIndicatorsPage />,
 }
 
 // La racine "/" envoie vers l'accueil du rôle, ou vers la connexion.

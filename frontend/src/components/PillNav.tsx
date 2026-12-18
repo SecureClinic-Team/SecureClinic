@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import type { Screen } from '../auth/screens.ts'
+import { useLang } from '../i18n/useLang.ts'
 
 // Menu en « pilule » : une pastille blanche glisse sous l'écran survolé
 // et revient sur l'écran courant quand la souris part.
 export default function PillNav({ items }: { items: Screen[] }) {
   const { pathname } = useLocation()
+  const { t } = useLang()
   const listRef = useRef<HTMLDivElement>(null)
   const [hovered, setHovered] = useState<number | null>(null)
   const [marker, setMarker] = useState({ left: 0, width: 0 })
@@ -27,7 +29,7 @@ export default function PillNav({ items }: { items: Screen[] }) {
   }, [target, items])
 
   return (
-    <nav aria-label="Menu principal" className="pill-nav" onMouseLeave={() => setHovered(null)}>
+    <nav aria-label={t('Menu principal')} className="pill-nav" onMouseLeave={() => setHovered(null)}>
       <div ref={listRef} className="pill-list">
         {target >= 0 && (
           <span
@@ -44,7 +46,7 @@ export default function PillNav({ items }: { items: Screen[] }) {
             onFocus={() => setHovered(index)}
             onBlur={() => setHovered(null)}
           >
-            {item.label}
+            {t(item.label)}
           </NavLink>
         ))}
       </div>

@@ -4,15 +4,17 @@ import AuthLayout from '../components/AuthLayout.tsx'
 import DevSignIn from '../components/DevSignIn.tsx'
 import EmailField from '../components/EmailField.tsx'
 import TextField from '../components/TextField.tsx'
+import { useLang } from '../i18n/useLang.ts'
 
 export default function LoginPage() {
+  const { t } = useLang()
   const [notice, setNotice] = useState('')
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     // TODO : appeler l'API Laravel. En cas d'échec, afficher un message
     // générique (« Identifiants incorrects »), sans dire quel champ est faux.
-    setNotice("La connexion n'est pas encore disponible")
+    setNotice(t("La connexion n'est pas encore disponible"))
   }
 
   return (
@@ -25,13 +27,13 @@ export default function LoginPage() {
           name="password"
           autoComplete="current-password"
         />
-        <button type="submit">Se connecter</button>
+        <button type="submit">{t('Se connecter')}</button>
         <p className="notice" role="status">
           {notice}
         </p>
       </form>
       <p className="switch">
-        Nouveau patient ? <Link to="/inscription">Créer un compte</Link>
+        {t('Nouveau patient ?')} <Link to="/inscription">{t('Créer un compte')}</Link>
       </p>
       {/* Vrai seulement en développement : absent du site de production */}
       {import.meta.env.DEV && <DevSignIn />}

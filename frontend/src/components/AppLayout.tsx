@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/useAuth.ts'
 import { ROLE_LABELS, screensOf } from '../auth/screens.ts'
+import { useLang } from '../i18n/useLang.ts'
+import LangSwitch from './LangSwitch.tsx'
 import PillNav from './PillNav.tsx'
+import ThemeToggle from './ThemeToggle.tsx'
 
 // Le logo : une croix de clinique, avec un point rouge de décor.
 function Logo() {
@@ -19,6 +22,7 @@ function Logo() {
 // Le menu ne montre que les écrans du rôle de l'utilisateur.
 export default function AppLayout() {
   const { user, signOut } = useAuth()
+  const { t } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
 
   // Sur petit écran, le menu se ferme avec Échap (ou quand on clique un écran).
@@ -36,7 +40,7 @@ export default function AppLayout() {
     <div className="app">
       <header className="topbar">
         <div className="topbar-inner">
-          <NavLink to="/" className="brand-link">
+          <NavLink to="/" className="brand-link" aria-label="SecureClinic">
             <Logo />
             <span className="brand">SecureClinic</span>
           </NavLink>
@@ -48,10 +52,12 @@ export default function AppLayout() {
           <div className="topbar-user">
             <div className="user-text">
               <p>{user.name}</p>
-              <p className="hint">{ROLE_LABELS[user.role]}</p>
+              <p className="hint">{t(ROLE_LABELS[user.role])}</p>
             </div>
+            <LangSwitch />
+            <ThemeToggle />
             <button type="button" className="small" onClick={signOut}>
-              Se déconnecter
+              {t('Se déconnecter')}
             </button>
             <button
               type="button"
@@ -60,20 +66,20 @@ export default function AppLayout() {
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              Menu
+              {t('Menu')}
             </button>
           </div>
         </div>
 
         {menuOpen && (
-          <nav id="mobile-menu" aria-label="Menu mobile" className="mobile-menu">
+          <nav id="mobile-menu" aria-label={t('Menu mobile')} className="mobile-menu">
             {screens.map((screen) => (
               <NavLink key={screen.path} to={screen.path} onClick={() => setMenuOpen(false)}>
-                {screen.label}
+                {t(screen.label)}
               </NavLink>
             ))}
             <button type="button" className="small" onClick={signOut}>
-              Se déconnecter
+              {t('Se déconnecter')}
             </button>
           </nav>
         )}
