@@ -1,0 +1,8 @@
+location             = "westeurope"
+admin_ssh_public_key = "ssh-ed25519 REMPLACER_PAR_LA_CLE_PUBLIQUE"
+
+# Optional settings. Confirm region, SKU availability and trial costs first.
+# dns_label      = "secureclinic-staging-unique"
+# admin_ssh_ipv4 = "203.0.113.10"
+# enable_http    = true
+# vm_size        = "Standard_B2als_v2"
