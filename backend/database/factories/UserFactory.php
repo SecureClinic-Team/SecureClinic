@@ -30,6 +30,11 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role' => 'patient', // Par défaut, les utilisateurs sont des patients
+            'failed_login_attempts' => 0,
+            'locked_until' => null,
+            'mfa_secret' => null,
+            'mfa_enabled' => false,
         ];
     }
 
@@ -40,6 +45,70 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Créer un utilisateur avec un rôle spécifique
+     */
+    public function withRole(string $role): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => $role,
+        ]);
+    }
+
+    /**
+     * Créer un patient
+     */
+    public function patient(): static
+    {
+        return $this->withRole('patient');
+    }
+
+    /**
+     * Créer un médecin (MFA désactivé par défaut pour les tests)
+     */
+    public function doctor(): static
+    {
+        return $this->withRole('doctor');
+    }
+
+    /**
+     * Créer une secrétaire (MFA désactivé par défaut pour les tests)
+     */
+    public function secretary(): static
+    {
+        return $this->withRole('secretary');
+    }
+
+    /**
+     * Créer un administrateur (MFA désactivé par défaut pour les tests)
+     */
+    public function admin(): static
+    {
+        return $this->withRole('admin');
+    }
+
+    /**
+     * Créer un utilisateur avec MFA activé
+     */
+    public function withMfa(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'mfa_secret' => base64_encode(random_bytes(32)),
+            'mfa_enabled' => true,
+        ]);
+    }
+
+    /**
+     * Créer un utilisateur verrouillé
+     */
+    public function locked(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'failed_login_attempts' => 5,
+            'locked_until' => now()->addMinutes(15),
         ]);
     }
 }

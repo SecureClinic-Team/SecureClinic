@@ -15,11 +15,35 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Créer des utilisateurs de test pour chaque rôle (environnement local uniquement)
+        if (app()->environment('local')) {
+            // Patient
+            User::factory()->patient()->create([
+                'name' => 'Patient Test',
+                'email' => 'patient@example.test',
+                'password' => 'password123',
+            ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+            // Médecin (MFA requis mais désactivé pour les tests locaux)
+            User::factory()->doctor()->create([
+                'name' => 'Dr. Médecin',
+                'email' => 'doctor@example.test',
+                'password' => 'password123',
+            ]);
+
+            // Secrétaire (MFA requis mais désactivé pour les tests locaux)
+            User::factory()->secretary()->create([
+                'name' => 'Secrétaire Test',
+                'email' => 'secretary@example.test',
+                'password' => 'password123',
+            ]);
+
+            // Administrateur (MFA requis mais désactivé pour les tests locaux)
+            User::factory()->admin()->create([
+                'name' => 'Admin Test',
+                'email' => 'admin@example.test',
+                'password' => 'password123',
+            ]);
+        }
     }
 }
