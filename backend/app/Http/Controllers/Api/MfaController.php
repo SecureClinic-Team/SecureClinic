@@ -26,7 +26,8 @@ class MfaController extends Controller
 
         return response()->json([
             'mfa_enabled' => $user->mfa_enabled,
-            'required' => $user->requiresMfa(),
+            'mfa_required' => $user->requiresMfa(),
+            'is_staff' => $user->isStaff(),
         ]);
     }
 
@@ -36,6 +37,13 @@ class MfaController extends Controller
     public function setup(Request $request): JsonResponse
     {
         $user = $request->user();
+
+        // Check if MFA is already enabled
+        if ($user->mfa_enabled) {
+            return response()->json([
+                'message' => 'MFA est déjà activé sur ce compte.',
+            ], 400);
+        }
 
         // Generate new secret
         $secret = $this->totpService->generateSecret();
@@ -59,8 +67,8 @@ class MfaController extends Controller
      */
     public function enable(Request $request): JsonResponse
     {
-        $request->validate([
-            'code' => ['required', 'string', 'size:6'],
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'regex:/^\d{6}$/'],
         ]);
 
         $user = $request->user();
@@ -68,16 +76,16 @@ class MfaController extends Controller
         // Check if secret exists
         if (!$user->mfa_secret) {
             return response()->json([
-                'message' => 'Vous devez d\'abord configurer MFA avec /api/mfa/setup',
+                'message' => 'Aucune configuration MFA en attente. Appelez d\'abord POST /api/mfa/setup.',
             ], 400);
         }
 
         // Verify the code
-        if (!$this->totpService->verifyCode($user->mfa_secret, $request->code)) {
+        if (!$this->totpService->verifyCode($user->mfa_secret, $validated['code'])) {
             $this->auditService->logMfaFailed($user);
             
             return response()->json([
-                'message' => 'Code MFA invalide.',
+                'message' => 'Code invalide. Veuillez réessayer.',
             ], 400);
         }
 
@@ -99,8 +107,8 @@ class MfaController extends Controller
      */
     public function disable(Request $request): JsonResponse
     {
-        $request->validate([
-            'code' => ['required', 'string', 'size:6'],
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'regex:/^\d{6}$/'],
         ]);
 
         $user = $request->user();
@@ -115,12 +123,12 @@ class MfaController extends Controller
         // Staff members cannot disable MFA
         if ($user->requiresMfa()) {
             return response()->json([
-                'message' => 'Le personnel doit avoir MFA activé en permanence.',
+                'message' => 'Le personnel médical ne peut pas désactiver MFA.',
             ], 403);
         }
 
         // Verify the code
-        if (!$this->totpService->verifyCode($user->mfa_secret, $request->code)) {
+        if (!$this->totpService->verifyCode($user->mfa_secret, $validated['code'])) {
             $this->auditService->logMfaFailed($user);
             
             return response()->json([
