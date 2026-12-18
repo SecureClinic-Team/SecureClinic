@@ -1,17 +1,17 @@
-# SecureClinic — Matrice OWASP V1
+# SecureClinic — Matrice OWASP V2
 
-Responsable : Mouad (P7). Les responsables ci-dessous sont proposés selon la répartition du projet. Les contrôles et tests sont prévus, non validés. Toute correction doit être reliée à une PR et à une preuve avant/après. Les tests de failles sont réalisés uniquement en environnement isolé avec des données fictives.
+Responsable : Mouad (P7). Les responsables ci-dessous sont proposés selon la répartition du projet. Les lignes indiquent l’état des contrôles et la portée des preuves disponibles. Toute correction doit être reliée à une PR et à une preuve avant/après. Les tests de sécurité sont réalisés en environnement isolé avec des données fictives.
 
 ## Web — OWASP 2025
 
 | Risque | Contrôle / outil | Test avant → après attendu | Correction / PR | Responsable | Statut |
 |---|---|---|---|---|---|
-| A01 Broken Access Control | Policies Laravel, Pest | Accès dossier tiers → 403 | Ajouter policy / PR à renseigner | Bachir, Noura | À faire |
-| A02 Security Misconfiguration | ZAP, revue config | Debug exposé → désactivé | Config production / PR à renseigner | Noura, Imane | À faire |
+| A01 Broken Access Control | Policies Laravel, Pest | Lecture d’un dossier tiers → 404 | [Test Laravel](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48183255690/job/147891514772) | Bachir, Noura | Lecture vérifiée. Autres actions et rôles à vérifier. |
+| A02 Security Misconfiguration | ZAP, revue config | Debug désactivé et démarrage isolé | [Preuves Sprint 0](evidence/infra-sprint-0/README.md) | Noura, Imane | Configuration Compose vérifiée. Revue de la future préproduction à faire. |
 | A03 Software Supply Chain Failures | Trivy, audits, versions épinglées | Dépendance vulnérable → mise à jour contrôlée | Lockfile / PR à renseigner | Bachir, Handache | À faire |
-| A04 Cryptographic Failures | HTTPS, hash Laravel, revue | HTTP ou stockage faible → TLS et hash vérifiés | Config TLS/hash / PR à renseigner | Mouad, Bachir | À faire |
+| A04 Cryptographic Failures | HTTPS, hash Laravel, revue | Réponses web et API en TLS avec certificat local validé | [Preuves Sprint 0](evidence/infra-sprint-0/README.md) | Mouad, Bachir | TLS local vérifié. Certificat public et stockage à vérifier. |
 | A05 Injection | SAST, ZAP, Pest | Entrée malveillante acceptée → rejet ou traitement sûr | Validation et requêtes paramétrées / PR à renseigner | Bachir, Noura | À faire |
-| A06 Insecure Design | STRIDE, Threat Dragon | Menace sans contrôle → contrôle identifié et vérifié | Modèle V2 / PR à renseigner | Mouad | V1 créée, V2 à faire |
+| A06 Insecure Design | STRIDE, Threat Dragon | Architecture prévue → pile intégrée et risques résiduels suivis | [Modèle V2 et preuves P7](P07.md) | Mouad | V2 documentée. Validation des contrôles restants en équipe. |
 | A07 Authentication Failures | Sanctum, MFA, Pest | Tentatives répétées → 429 | Limitation et authentification / PR à renseigner | Bachir, Noura | À faire |
 | A08 Software or Data Integrity Failures | CI, revue, digest Docker | Artefact non vérifié → rejet | Vérification intégrité / PR à renseigner | Handache, Mouad | À faire |
 | A09 Security Logging and Alerting Failures | Prometheus, Grafana | Échecs login invisibles → alerte | Instrumentation / PR à renseigner | Imane | À faire |
@@ -21,7 +21,7 @@ Responsable : Mouad (P7). Les responsables ci-dessous sont proposés selon la r�
 
 | Risque | Contrôle / outil | Test avant → après attendu | Correction / PR | Responsable | Statut |
 |---|---|---|---|---|---|
-| API1 Broken Object Level Authorization | Policies, Pest | Accès objet tiers → 403 | Policy / PR à renseigner | Bachir, Noura | À faire |
+| API1 Broken Object Level Authorization | Policies, Pest | Lecture d’un dossier tiers → 404 | [Test Laravel](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48183255690/job/147891514772) | Bachir, Noura | Lecture vérifiée. Autres actions à vérifier. |
 | API2 Broken Authentication | Sanctum, MFA | Token invalide accepté → 401 | Middleware / PR à renseigner | Bachir | À faire |
 | API3 Broken Object Property Level Authorization | Resources, validation | Champ privé exposé ou modifiable → filtré | Autorisation des champs / PR à renseigner | Bachir | À faire |
 | API4 Unrestricted Resource Consumption | Rate limit, pagination | Requêtes excessives → 429 | Quotas / PR à renseigner | Bachir, Noura | À faire |
