@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\PaginatesApiResults;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PatientRecordResource;
 use App\Http\Resources\PatientSummaryResource;
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Gate;
 
 class PatientController extends Controller
 {
+    use PaginatesApiResults;
+
     public function __construct(
         private readonly MedicalAccessLogger $accessLogger,
     ) {}
@@ -45,7 +48,9 @@ class PatientController extends Controller
             });
         }
 
-        return PatientSummaryResource::collection($query->orderBy('name')->get());
+        return PatientSummaryResource::collection(
+            $query->orderBy('name')->paginate($this->resolvePerPage($request))
+        );
     }
 
     public function records(Request $request, int $patient): AnonymousResourceCollection
@@ -70,7 +75,7 @@ class PatientController extends Controller
         $records = $patientUser->patientRecords()
             ->with('doctor:id,name')
             ->latest('id')
-            ->get();
+            ->paginate($this->resolvePerPage($request));
 
         $this->accessLogger->record(
             $request,

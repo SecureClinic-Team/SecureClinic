@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\PaginatesApiResults;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PrescriptionResource;
 use App\Models\MedicalAccessLog;
@@ -19,6 +20,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PrescriptionController extends Controller
 {
+    use PaginatesApiResults;
+
     public function __construct(
         private readonly PrescriptionPdfStorage $pdfStorage,
         private readonly MedicalAccessLogger $accessLogger,
@@ -32,7 +35,7 @@ class PrescriptionController extends Controller
             $prescriptions = $actor->prescriptions()
                 ->with('doctor:id,name')
                 ->latest('issued_at')
-                ->get();
+                ->paginate($this->resolvePerPage($request));
 
             $this->accessLogger->record(
                 $request,
@@ -51,7 +54,7 @@ class PrescriptionController extends Controller
             $prescriptions = $actor->issuedPrescriptions()
                 ->with('doctor:id,name')
                 ->latest('issued_at')
-                ->get();
+                ->paginate($this->resolvePerPage($request));
 
             $this->accessLogger->record(
                 $request,
@@ -103,7 +106,7 @@ class PrescriptionController extends Controller
         $prescriptions = $patientUser->prescriptions()
             ->with('doctor:id,name')
             ->latest('issued_at')
-            ->get();
+            ->paginate($this->resolvePerPage($request));
 
         $this->accessLogger->record(
             $request,

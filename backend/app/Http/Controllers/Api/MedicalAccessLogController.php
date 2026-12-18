@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\PaginatesApiResults;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MedicalAccessLogResource;
 use App\Models\MedicalAccessLog;
@@ -11,6 +12,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class MedicalAccessLogController extends Controller
 {
+    use PaginatesApiResults;
+
     public function index(Request $request): AnonymousResourceCollection
     {
         $user = $request->user();
@@ -19,8 +22,7 @@ class MedicalAccessLogController extends Controller
 
         $logs = MedicalAccessLog::query()
             ->latest('id')
-            ->limit(100)
-            ->get();
+            ->paginate($this->resolvePerPage($request));
 
         return MedicalAccessLogResource::collection($logs);
     }

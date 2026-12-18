@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\PaginatesApiResults;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PatientRecordResource;
 use App\Models\MedicalAccessLog;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Gate;
 
 class PatientRecordController extends Controller
 {
+    use PaginatesApiResults;
+
     public function __construct(
         private readonly MedicalAccessLogger $accessLogger,
     ) {}
@@ -25,7 +28,7 @@ class PatientRecordController extends Controller
         $records = $user->patientRecords()
             ->with('doctor:id,name')
             ->latest('id')
-            ->get();
+            ->paginate($this->resolvePerPage($request));
 
         $this->accessLogger->record(
             $request,
