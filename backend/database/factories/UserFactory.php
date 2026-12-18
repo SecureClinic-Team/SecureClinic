@@ -27,10 +27,12 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'role' => User::ROLE_PATIENT,
+            'specialty' => null,
+            'phone' => '06 00 00 00 00',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'role' => 'patient', // Par défaut, les utilisateurs sont des patients
             'failed_login_attempts' => 0,
             'locked_until' => null,
             'mfa_secret' => null,
@@ -48,46 +50,36 @@ class UserFactory extends Factory
         ]);
     }
 
-    /**
-     * Créer un utilisateur avec un rôle spécifique
-     */
-    public function withRole(string $role): static
+    public function patient(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => $role,
+            'role' => User::ROLE_PATIENT,
+            'specialty' => null,
         ]);
     }
 
-    /**
-     * Créer un patient
-     */
-    public function patient(): static
+    public function doctor(string $specialty = 'Médecine générale'): static
     {
-        return $this->withRole('patient');
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_DOCTOR,
+            'specialty' => $specialty,
+        ]);
     }
 
-    /**
-     * Créer un médecin (MFA désactivé par défaut pour les tests)
-     */
-    public function doctor(): static
-    {
-        return $this->withRole('doctor');
-    }
-
-    /**
-     * Créer une secrétaire (MFA désactivé par défaut pour les tests)
-     */
     public function secretary(): static
     {
-        return $this->withRole('secretary');
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_SECRETARY,
+            'specialty' => null,
+        ]);
     }
 
-    /**
-     * Créer un administrateur (MFA désactivé par défaut pour les tests)
-     */
     public function admin(): static
     {
-        return $this->withRole('admin');
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_ADMIN,
+            'specialty' => null,
+        ]);
     }
 
     /**
