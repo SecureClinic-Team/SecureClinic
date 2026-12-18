@@ -10,15 +10,17 @@
 
 - **Préfixe :** `/api`
 - **Format JSON :** `{ "data": ... }` (enveloppe standard Laravel Resources).
+- **Pagination bornée (API4 / ASVS V13.1) :** tous les endpoints de liste acceptent `?page=1&per_page=20` (défaut `20`, plafond strict `50`) et retournent `{ "data": [...], "links": {...}, "meta": {...} }`.
 - **Horodatages :** ISO-8601 UTC (`2026-12-20T09:00:00Z`).
 - **Limitation de débit (API4) :** `60 req/min` sur les routes authentifiées, `20 req/min` sur les opérations d’écriture/upload (`POST`), `5 req/min` sur `POST /api/login`.
-- **Codes d’erreur :**
-  - `401 Unauthorized` : non authentifié
-  - `403 Forbidden` : rôle ou relation de soin non autorisé (API5 / API1)
-  - `404 Not Found` : ressource absente ou appartenant à un autre patient (anti-énumération API1)
-  - `409 Conflict` : créneau déjà réservé
-  - `422 Unprocessable Entity` : validation métier/entrée échouée (annulation `< 24 h`, faux PDF, fichier `> 5 Mo`, créneau invalide)
-  - `429 Too Many Requests` : quota dépassé
+- **Codes d’erreur génériques (A10 / ASVS V7.4) :** aucune trace ni nom de modèle Eloquent n’est exposé sur `/api/*` :
+  - `401 Unauthorized` : `"Authentification requise."`
+  - `403 Forbidden` : `"Accès refusé."` (rôle ou relation de soin non autorisé — API5 / API1)
+  - `404 Not Found` : `"Ressource introuvable."` (ressource absente ou appartenant à un autre patient — anti-énumération API1)
+  - `409 Conflict` : créneau déjà réservé (garanti par transaction + index unique partiel PostgreSQL/SQLite `WHERE status = 'planned'`)
+  - `422 Unprocessable Entity` : validation métier/entrée échouée (annulation `< 24 h`, limite de **5 rendez-vous actifs** par patient atteinte [API6], faux PDF, PDF avec contenu actif, fichier `> 5 Mo`)
+  - `429 Too Many Requests` : `"Trop de requêtes. Veuillez réessayer plus tard."`
+  - `500 Internal Server Error` : `"Une erreur interne est survenue."` (lorsque `APP_DEBUG=false`)
 
 ---
 
@@ -81,9 +83,9 @@
 | `GET` | `/api/prescriptions/{prescription}/pdf` | Patient propriétaire ou médecin prescripteur | Téléchargement sécurisé du PDF depuis `storage/app/private` (`404` autre patient, `403` staff non autorisé) |
 
 ### Garanties de sécurité sur l’upload et le téléchargement PDF
-- Validation Laravel (`file`, `mimes:pdf`, `mimetypes:application/pdf`, `max:5120` = 5 Mo) **+** vérification explicite de l’en-tête binaire `%PDF-` (magic bytes) dans `PrescriptionPdfStorage`.
-- Nom de fichier stocké **aléatoire UUID** (`prescriptions/<uuid>.pdf`) sur le disque privé `local` (`storage/app/private`), jamais dans `public/` et jamais exposé dans les réponses JSON (`pdf_path` caché).
-- Champs `medication` et `instructions` chiffrés au repos ; empreinte `pdf_sha256` stockée.
+- Validation Laravel (`file`, `mimes:pdf`, `mimetypes:application/pdf`, `max:5120` = 5 Mo) **+** vérification explicite de l’en-tête binaire `%PDF-`, du marqueur `%%EOF` et **rejet du contenu actif** (`/JavaScript`, `/JS`, `/OpenAction`, `/AA`, `/Launch`, `/EmbeddedFile`, `/RichMedia`, `/XFA`) dans `PrescriptionPdfStorage` (ASVS V12.2).
+- **Chiffrement au repos sur disque (ASVS V6.2)** : les octets PDF sont chiffrés via `Crypt::encryptString` (AES-256-CBC + HMAC-SHA256) sous un nom **aléatoire UUID** (`prescriptions/<uuid>.pdf.enc`) dans le disque privé `local` (`storage/app/private`), jamais dans `public/` et jamais exposé dans les réponses JSON (`pdf_path` caché).
+- Champs `medication` et `instructions` chiffrés au repos ; empreinte `pdf_sha256` vérifiée en temps constant (`hash_equals`) avant tout téléchargement (OWASP A08).
 - En-têtes de téléchargement : `Content-Type: application/pdf`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store, max-age=0`.
 
 ---

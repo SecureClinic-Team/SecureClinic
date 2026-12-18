@@ -19,6 +19,8 @@ class Appointment extends Model
 
     public const MIN_CANCELLATION_HOURS = 24;
 
+    public const MAX_ACTIVE_PER_PATIENT = 5;
+
     /**
      * @var array<string, mixed>
      */

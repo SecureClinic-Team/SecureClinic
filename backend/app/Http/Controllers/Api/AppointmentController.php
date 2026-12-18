@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\PaginatesApiResults;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AppointmentResource;
 use App\Models\Appointment;
 use App\Models\User;
 use App\Services\AppointmentSlotService;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -16,6 +18,8 @@ use Illuminate\Support\Facades\Gate;
 
 class AppointmentController extends Controller
 {
+    use PaginatesApiResults;
+
     public function __construct(
         private readonly AppointmentSlotService $slots,
     ) {}
@@ -27,7 +31,7 @@ class AppointmentController extends Controller
         $appointments = $patient->appointments()
             ->with('doctor:id,name,specialty')
             ->orderBy('starts_at')
-            ->get();
+            ->paginate($this->resolvePerPage($request));
 
         return AppointmentResource::collection($appointments);
     }
@@ -61,21 +65,36 @@ class AppointmentController extends Controller
             ], 422);
         }
 
-        $appointment = DB::transaction(function () use ($patient, $doctor, $startsAt): ?Appointment {
-            if ($this->slots->hasConflict($doctor, $startsAt)) {
-                return null;
-            }
+        $activeCount = $patient->appointments()
+            ->where('status', Appointment::STATUS_PLANNED)
+            ->where('starts_at', '>=', now())
+            ->count();
 
-            $created = new Appointment([
-                'doctor_id' => $doctor->id,
-                'starts_at' => $startsAt,
-            ]);
-            $created->patient_id = $patient->id;
-            $created->status = Appointment::STATUS_PLANNED;
-            $created->save();
+        if ($activeCount >= Appointment::MAX_ACTIVE_PER_PATIENT) {
+            return response()->json([
+                'message' => sprintf('Limite atteinte : %d rendez-vous actifs maximum par patient.', Appointment::MAX_ACTIVE_PER_PATIENT),
+            ], 422);
+        }
 
-            return $created;
-        });
+        try {
+            $appointment = DB::transaction(function () use ($patient, $doctor, $startsAt): ?Appointment {
+                if ($this->slots->hasConflict($doctor, $startsAt)) {
+                    return null;
+                }
+
+                $created = new Appointment([
+                    'doctor_id' => $doctor->id,
+                    'starts_at' => $startsAt,
+                ]);
+                $created->patient_id = $patient->id;
+                $created->status = Appointment::STATUS_PLANNED;
+                $created->save();
+
+                return $created;
+            });
+        } catch (UniqueConstraintViolationException) {
+            $appointment = null;
+        }
 
         if (! $appointment instanceof Appointment) {
             return response()->json([

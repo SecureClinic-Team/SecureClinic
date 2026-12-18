@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\PaginatesApiResults;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StaffAppointmentResource;
 use App\Models\Appointment;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\Gate;
 
 class StaffAppointmentController extends Controller
 {
+    use PaginatesApiResults;
+
     public function agenda(Request $request): AnonymousResourceCollection
     {
         $doctor = $this->authenticatedUser($request);
@@ -21,7 +24,7 @@ class StaffAppointmentController extends Controller
         $appointments = $doctor->doctorAppointments()
             ->with(['patient:id,name', 'doctor:id,name,specialty'])
             ->orderBy('starts_at')
-            ->get();
+            ->paginate($this->resolvePerPage($request));
 
         return StaffAppointmentResource::collection($appointments);
     }
@@ -34,7 +37,7 @@ class StaffAppointmentController extends Controller
         $appointments = Appointment::query()
             ->with(['patient:id,name', 'doctor:id,name,specialty'])
             ->orderBy('starts_at')
-            ->get();
+            ->paginate($this->resolvePerPage($request));
 
         return StaffAppointmentResource::collection($appointments);
     }
