@@ -33,10 +33,47 @@ jobs:
             TLS_CERT_FILE=./secrets/fullchain.pem TLS_KEY_FILE=./secrets/privkey.pem \
             docker compose -f compose.yaml -f compose.tls.yaml config --quiet
           docker compose config --format json | python3 -c '
-          import json, sys
+          import copy, json, sys
           model = json.load(sys.stdin)
           services = model["services"]
-          assert {name for name, config in services.items() if config.get("ports")} == {"nginx"}
+
+          def assert_port_policy(candidate):
+              published = {
+                  name: config for name, config in candidate.items()
+                  if config.get("ports")
+              }
+              allowed = {"nginx", "prometheus", "grafana", "alertmanager"}
+              monitoring = {"prometheus", "grafana", "alertmanager"}
+              assert set(published) == allowed, f"unexpected published services: {set(published)}"
+              for name in monitoring:
+                  assert all(
+                      port.get("host_ip") == "127.0.0.1"
+                      for port in published[name]["ports"]
+                  ), f"{name} ports must bind to 127.0.0.1"
+
+          assert_port_policy(services)
+
+          for name in {"prometheus", "grafana", "alertmanager"}:
+              public_monitoring = copy.deepcopy(services)
+              public_monitoring[name]["ports"][0]["host_ip"] = "0.0.0.0"
+              try:
+                  assert_port_policy(public_monitoring)
+              except AssertionError:
+                  pass
+              else:
+                  raise AssertionError(f"public {name} bind was not rejected")
+
+          unauthorized_port = copy.deepcopy(services)
+          unauthorized_port["backend"]["ports"] = [{
+              "host_ip": "127.0.0.1", "published": "9000", "target": 9000
+          }]
+          try:
+              assert_port_policy(unauthorized_port)
+          except AssertionError:
+              pass
+          else:
+              raise AssertionError("ports on an unauthorized service were not rejected")
+
           assert model["networks"]["db"]["internal"]
           assert model["networks"]["app"]["internal"]
           assert set(services["postgres"]["networks"]) == {"db"}
