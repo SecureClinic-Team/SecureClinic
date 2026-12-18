@@ -27,6 +27,9 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'role' => User::ROLE_PATIENT,
+            'specialty' => null,
+            'phone' => '06 00 00 00 00',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
@@ -40,6 +43,38 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    public function patient(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_PATIENT,
+            'specialty' => null,
+        ]);
+    }
+
+    public function doctor(string $specialty = 'Médecine générale'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_DOCTOR,
+            'specialty' => $specialty,
+        ]);
+    }
+
+    public function secretary(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_SECRETARY,
+            'specialty' => null,
+        ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => User::ROLE_ADMIN,
+            'specialty' => null,
         ]);
     }
 }
