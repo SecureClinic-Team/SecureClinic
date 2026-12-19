@@ -82,9 +82,10 @@ class AuditLog extends Model
     /**
      * Scope: Filter by user
      */
-    public function scopeByUser($query, User $user)
+    public function scopeByUser($query, User|int $user)
     {
-        return $query->where('user_id', $user->id);
+        $userId = $user instanceof User ? $user->id : $user;
+        return $query->where('user_id', $userId);
     }
 
     /**

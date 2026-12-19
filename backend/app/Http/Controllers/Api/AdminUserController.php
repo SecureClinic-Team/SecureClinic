@@ -120,8 +120,11 @@ class AdminUserController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
         ]);
+        
+        // Assign role explicitly (not mass-assignable for security)
+        $user->role = $validated['role'];
+        $user->save();
 
         // Log user creation
         $this->auditService->logUserCreated($user, $request->user());

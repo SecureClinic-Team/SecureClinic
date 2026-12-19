@@ -33,7 +33,7 @@ class AuditService
             'user_id' => $user?->id,
             'event_type' => $eventType,
             'auditable_type' => $auditable ? get_class($auditable) : null,
-            'auditable_id' => $auditable?->id,
+            'auditable_id' => $auditable?->getKey(),
             'description' => $description,
             'old_values' => $oldValues ? $this->sanitizeValues($oldValues) : null,
             'new_values' => $newValues ? $this->sanitizeValues($newValues) : null,
@@ -53,7 +53,7 @@ class AuditService
     {
         return $this->log(
             AuditLog::EVENT_LOGIN_SUCCESS,
-            "User {$user->name} logged in successfully",
+            "User {$user->name} ({$user->email}) logged in successfully",
             $user,
             $user,
             severity: 'info'
@@ -85,6 +85,8 @@ class AuditService
             "New user registered: {$user->name} ({$user->email})",
             $user,
             $user,
+            null,
+            ['email' => $user->email, 'role' => $user->role],
             severity: 'info'
         );
     }
@@ -156,6 +158,11 @@ class AuditService
             "Account locked for user {$user->name} due to failed login attempts",
             $user,
             $user,
+            null,
+            [
+                'locked_until' => $user->locked_until?->toIso8601String(),
+                'failed_login_attempts' => $user->failed_login_attempts,
+            ],
             severity: 'critical'
         );
     }
