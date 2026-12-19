@@ -4,7 +4,6 @@ import { login } from '../api/auth.ts'
 import { homePathOf } from '../auth/screens.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import AuthLayout from '../components/AuthLayout.tsx'
-import DevSignIn from '../components/DevSignIn.tsx'
 import MfaSetup from '../components/MfaSetup.tsx'
 import EmailField from '../components/EmailField.tsx'
 import TextField from '../components/TextField.tsx'
@@ -97,8 +96,6 @@ export default function LoginPage() {
       <p className="switch">
         {t('Nouveau patient ?')} <Link to="/inscription">{t('Créer un compte')}</Link>
       </p>
-      {/* Vrai seulement en développement : absent du site de production */}
-      {import.meta.env.DEV && <DevSignIn />}
     </AuthLayout>
   )
 }

@@ -1,21 +1,36 @@
-// Le profil du patient connecté. FAUSSES données pour l'instant.
-//
-// Contrat proposé (à faire valider par Noura) :
-//   GET  /profile           -> { name, email, phone, mfa_enabled }
-//   POST /password          -> { current_password, new_password }
+import { request } from './client.ts'
+
+// Le profil de la personne connectée et le changement de son mot de passe.
+//   GET  /user                  -> { name, email, mfa_enabled, ... }
+//   POST /user/change-password  -> { current_password, password, password_confirmation }
 // Les mots de passe ne sont jamais gardés ni affichés par le front.
 
-export type Profile = { name: string; email: string; phone: string; mfaEnabled: boolean }
+export type Profile = { name: string; email: string; mfaEnabled: boolean }
 
-// Règle de mot de passe du projet (proposée) : 12 caractères minimum.
+// Règle du serveur : 12 caractères, majuscule, minuscule, chiffre et symbole.
 export const MIN_PASSWORD_LENGTH = 12
 
+// Même contrôle que le serveur, pour prévenir l'utilisateur avant l'envoi.
+export function isStrongPassword(password: string): boolean {
+  return (
+    password.length >= MIN_PASSWORD_LENGTH &&
+    /[a-z]/.test(password) &&
+    /[A-Z]/.test(password) &&
+    /\d/.test(password) &&
+    /[^A-Za-z0-9]/.test(password)
+  )
+}
+
 export async function getProfile(): Promise<Profile> {
-  return { name: 'Compte fictif', email: 'patient@exemple.com', phone: '06 00 00 00 00', mfaEnabled: false }
+  const user = await request<{ name: string; email: string; mfa_enabled: boolean }>('/user')
+  return { name: user.name, email: user.email, mfaEnabled: user.mfa_enabled }
 }
 
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
-  // Fausse réponse : le vrai contrôle du mot de passe actuel se fera sur le serveur.
-  void currentPassword
-  void newPassword
+  const body = JSON.stringify({
+    current_password: currentPassword,
+    password: newPassword,
+    password_confirmation: newPassword,
+  })
+  await request('/user/change-password', { method: 'POST', body })
 }
