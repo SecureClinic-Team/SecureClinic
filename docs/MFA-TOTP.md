@@ -217,12 +217,13 @@ Content-Type: application/json
 1. Personnel tente de se connecter
    POST /api/login { email, password }
    ↓
-2. Réponse : requires_mfa_setup = true
+2. Réponse 403 : requires_mfa_setup = true + setup_token
+   (jeton LIMITÉ, valable 15 min, droit « mfa:setup » seulement)
    ↓
 3. Frontend : redirection vers page de configuration MFA
    ↓
 4. Setup MFA
-   POST /api/mfa/setup
+   POST /api/mfa/setup   (Authorization: Bearer {setup_token})
    → Réception : secret + qr_code_url
    ↓
 5. Frontend : afficher le QR code
@@ -233,8 +234,8 @@ Content-Type: application/json
 7. Utilisateur : saisir le code à 6 chiffres
    ↓
 8. Activer MFA
-   POST /api/mfa/enable { code: "123456" }
-   → MFA activé
+   POST /api/mfa/enable { code: "123456" }   (Bearer {setup_token})
+   → MFA activé, le jeton limité est supprimé (relogin_required = true)
    ↓
 9. Connexion avec MFA
    POST /api/login { email, password, mfa_code }
@@ -256,6 +257,14 @@ Content-Type: application/json
    ↓
 6. MFA activé
 ```
+
+### Jeton limité « mfa:setup »
+
+- Remis uniquement quand le mot de passe est correct et que le personnel n'a pas encore activé son MFA.
+- Valable 15 minutes, un seul à la fois (un nouveau login remplace le précédent).
+- Accepté seulement par `POST /api/mfa/setup` et `POST /api/mfa/enable`.
+- Refusé (403) partout ailleurs : données, `/user`, `/mfa/status`, `/mfa/disable`, `/admin/*` (middleware `full.token`).
+- Supprimé dès que le MFA est activé : il faut se reconnecter avec le code à 6 chiffres.
 
 ## 🔐 Sécurité
 

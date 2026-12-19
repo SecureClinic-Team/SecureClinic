@@ -57,9 +57,16 @@ class AuthController extends Controller
         if ($user->requiresMfa() && ! $user->mfa_enabled) {
             $this->auditService->logLoginFailed($user->email, 'MFA non activé (requis pour le personnel)');
             
+            // Jeton limité (15 min) : il ne sert qu'à configurer le MFA.
+            // On supprime l'ancien s'il existe, pour n'en garder qu'un.
+            $user->tokens()->where('name', 'mfa-setup')->delete();
+            $setupToken = $user->createToken('mfa-setup', ['mfa:setup'], now()->addMinutes(15));
+
             return response()->json([
                 'message' => 'L\'authentification à deux facteurs doit être activée pour votre compte.',
                 'requires_mfa_setup' => true,
+                'setup_token' => $setupToken->plainTextToken,
+                'token_type' => 'Bearer',
             ], 403);
         }
 

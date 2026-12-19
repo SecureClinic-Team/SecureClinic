@@ -96,9 +96,17 @@ class MfaController extends Controller
         // Log MFA enabled
         $this->auditService->logMfaEnabled($user);
 
+        // Le jeton limité a fait son travail : on le supprime, il faut se reconnecter
+        // avec le code à 6 chiffres.
+        $limited = $user->tokenCan('mfa:setup') && ! $user->tokenCan('api');
+        if ($limited) {
+            $user->currentAccessToken()->delete();
+        }
+
         return response()->json([
             'message' => 'MFA activé avec succès.',
             'mfa_enabled' => true,
+            'relogin_required' => $limited,
         ]);
     }
 
