@@ -19,8 +19,8 @@ class RegistrationTest extends TestCase
         $response = $this->postJson('/api/register', [
             'name' => 'Nouveau Patient',
             'email' => 'patient@example.test',
-            'password' => 'SecureP@ssw0rd123!',
-            'password_confirmation' => 'SecureP@ssw0rd123!',
+            'password' => 'UniqueTestP@ss2026!XyZ',
+            'password_confirmation' => 'UniqueTestP@ss2026!XyZ',
         ]);
 
         $response->assertCreated()
@@ -45,7 +45,7 @@ class RegistrationTest extends TestCase
         // Vérifier que le mot de passe est haché avec Argon2id
         $user = User::where('email', 'patient@example.test')->first();
         $this->assertStringStartsWith('$argon2id$', $user->password);
-        $this->assertTrue(Hash::check('SecureP@ssw0rd123!', $user->password));
+        $this->assertTrue(Hash::check('UniqueTestP@ss2026!XyZ', $user->password));
     }
 
     /**
@@ -56,8 +56,8 @@ class RegistrationTest extends TestCase
         $response = $this->postJson('/api/register', [
             'name' => 'Hacker',
             'email' => 'hacker@example.test',
-            'password' => 'SecureP@ssw0rd123!',
-            'password_confirmation' => 'SecureP@ssw0rd123!',
+            'password' => 'UniqueTestP@ss2026!XyZ',
+            'password_confirmation' => 'UniqueTestP@ss2026!XyZ',
             'role' => 'admin', // Tentative de spécifier un rôle admin
         ]);
 
@@ -252,8 +252,8 @@ class RegistrationTest extends TestCase
         $response = $this->postJson('/api/register', [
             'name' => 'Test User',
             'email' => 'test@example.test',
-            'password' => 'SecureP@ssw0rd123!',
-            'password_confirmation' => 'SecureP@ssw0rd123!',
+            'password' => 'UniqueTestP@ss2026!XyZ',
+            'password_confirmation' => 'UniqueTestP@ss2026!XyZ',
         ]);
 
         $response->assertCreated()
@@ -271,8 +271,8 @@ class RegistrationTest extends TestCase
             $this->postJson('/api/register', [
                 'name' => "User $i",
                 'email' => "user$i@example.test",
-                'password' => 'SecureP@ssw0rd123!',
-                'password_confirmation' => 'SecureP@ssw0rd123!',
+                'password' => 'UniqueTestP@ss2026!XyZ',
+                'password_confirmation' => 'UniqueTestP@ss2026!XyZ',
             ])->assertCreated();
         }
 
@@ -280,8 +280,8 @@ class RegistrationTest extends TestCase
         $response = $this->postJson('/api/register', [
             'name' => 'User 4',
             'email' => 'user4@example.test',
-            'password' => 'SecureP@ssw0rd123!',
-            'password_confirmation' => 'SecureP@ssw0rd123!',
+            'password' => 'UniqueTestP@ss2026!XyZ',
+            'password_confirmation' => 'UniqueTestP@ss2026!XyZ',
         ]);
 
         $response->assertStatus(429);
@@ -295,8 +295,8 @@ class RegistrationTest extends TestCase
         $response = $this->postJson('/api/register', [
             'name' => 'Test User',
             'email' => 'test@example.test',
-            'password' => 'SecureP@ssw0rd123!',
-            'password_confirmation' => 'SecureP@ssw0rd123!',
+            'password' => 'UniqueTestP@ss2026!XyZ',
+            'password_confirmation' => 'UniqueTestP@ss2026!XyZ',
         ]);
 
         $response->assertCreated()
@@ -319,8 +319,8 @@ class RegistrationTest extends TestCase
         $this->postJson('/api/register', [
             'name' => 'Test User',
             'email' => 'test@example.test',
-            'password' => 'SecureP@ssw0rd123!',
-            'password_confirmation' => 'SecureP@ssw0rd123!',
+            'password' => 'UniqueTestP@ss2026!XyZ',
+            'password_confirmation' => 'UniqueTestP@ss2026!XyZ',
         ]);
 
         $user = User::where('email', 'test@example.test')->first();
