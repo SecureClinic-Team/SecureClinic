@@ -125,4 +125,21 @@ class AuthController extends Controller
             'mfa_enabled' => $user->mfa_enabled,
         ]);
     }
+
+    /**
+     * Logout - Revoke current token
+     */
+    public function destroy(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        abort_unless($user instanceof User, 401);
+
+        // Revoke current access token
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => 'Déconnexion réussie.',
+        ]);
+    }
 }

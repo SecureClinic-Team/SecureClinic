@@ -18,6 +18,7 @@ Route::get('/health', fn () => response()->json(['status' => 'ok']));
 // Authentification (rate limited pour éviter les abus)
 Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:3,1');
 Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:5,1');
+Route::post('/logout', [AuthController::class, 'destroy'])->middleware(['auth:sanctum', 'throttle:10,1']);
 
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
     Route::get('/user', [AuthController::class, 'show']);

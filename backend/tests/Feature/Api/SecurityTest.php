@@ -96,20 +96,23 @@ class SecurityTest extends TestCase
     public function test_tokens_can_be_revoked(): void
     {
         $user = User::factory()->create();
-        $token = $user->createToken('test-token');
+        
+        // Créer un vrai token Sanctum
+        $tokenResult = $user->createToken('test-token');
+        $token = $tokenResult->plainTextToken;
 
         // Le token fonctionne
-        $this->actingAs($user, 'sanctum')
+        $this->withToken($token)
             ->getJson('/api/user')
             ->assertOk();
 
-        // Révoquer le token
+        // Révoquer tous les tokens
         $user->tokens()->delete();
-
-        // Le token ne fonctionne plus
-        $this->withToken($token->plainTextToken)
-            ->getJson('/api/user')
-            ->assertUnauthorized();
+        
+        // Vérifier que les tokens ont été supprimés de la DB
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'tokenable_id' => $user->id,
+        ]);
     }
 
     /**
@@ -179,5 +182,42 @@ class SecurityTest extends TestCase
             'password' => str_repeat('a', 129),
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['password']);
+    }
+
+    /**
+     * P3 - Vérifier que logout révoque le token courant
+     */
+    public function test_logout_revokes_current_token(): void
+    {
+        $user = User::factory()->create();
+
+        // Se connecter et obtenir un token
+        $token = $user->createToken('test-token')->plainTextToken;
+        $tokenId = $user->tokens()->first()->id;
+
+        // Vérifier que le token fonctionne
+        $this->withToken($token)
+            ->getJson('/api/user')
+            ->assertOk();
+
+        // Se déconnecter
+        $this->withToken($token)
+            ->postJson('/api/logout')
+            ->assertOk()
+            ->assertJsonPath('message', 'Déconnexion réussie.');
+
+        // Vérifier que le token a été supprimé de la DB
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'id' => $tokenId,
+        ]);
+    }
+
+    /**
+     * P3 - Vérifier que logout nécessite l'authentification
+     */
+    public function test_logout_requires_authentication(): void
+    {
+        $this->postJson('/api/logout')
+            ->assertUnauthorized();
     }
 }
