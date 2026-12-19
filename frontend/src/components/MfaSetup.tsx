@@ -46,6 +46,7 @@ export default function MfaSetup({ onDone }: { onDone: () => void }) {
     <section aria-labelledby="mfa-title">
       <h2 id="mfa-title">{t("Activer l'authentification à deux facteurs")}</h2>
       <p>{t('Votre rôle exige un second facteur. Cette étape se fait une seule fois.')}</p>
+      <p className="hint">{t("Il vous faut une application d'authentification sur votre téléphone, par exemple Google Authenticator ou Microsoft Authenticator.")}</p>
 
       {!setup ? (
         <button type="button" onClick={handleStart} disabled={busy}>
@@ -57,6 +58,7 @@ export default function MfaSetup({ onDone }: { onDone: () => void }) {
           <p>
             <code aria-label={t('Clé secrète')}>{setup.secret.match(/.{1,4}/g)?.join(' ')}</code>
           </p>
+          <p className="hint">{t("Dans l'application, choisissez « Saisir une clé de configuration ». Elle affiche ensuite un code à 6 chiffres qui change toutes les 30 secondes : tapez-le ci-dessous.")}</p>
           {isOtpAuth(setup.qrCodeUrl) && (
             <p>
               <a href={setup.qrCodeUrl}>{t('Ouvrir dans mon application (téléphone)')}</a>
