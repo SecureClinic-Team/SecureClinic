@@ -46,6 +46,9 @@ class PatientRecordController extends Controller
     public function store(Request $request): JsonResponse
     {
         $user = $this->authenticatedUser($request);
+        // Ce dossier est celui du compte connecté : seul un patient en a un.
+        // Le personnel soignant écrit dans le dossier d'un patient via /patients/{id}/records.
+        abort_unless($user->isPatient(), 403);
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'details' => ['nullable', 'string', 'max:2000'],

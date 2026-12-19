@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\AdminIndicatorController;
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\MedicalAccessLogController;
 use App\Http\Controllers\Api\MfaController;
+use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PatientRecordController;
 use App\Http\Controllers\Api\PrescriptionController;
@@ -20,13 +22,21 @@ Route::post('/register', [RegisterController::class, 'register'])->middleware('t
 Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:5,1');
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware(['auth:sanctum', 'throttle:10,1']);
 
+// Activation du MFA : accessible avec un jeton complet OU avec le jeton limité
+// remis au personnel dont le MFA n'est pas encore activé (voir AuthController).
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
+    Route::post('/mfa/setup', [MfaController::class, 'setup']);
+    Route::post('/mfa/enable', [MfaController::class, 'enable'])->middleware('throttle:10,1');
+});
+
+// Tout le reste exige un jeton complet : le jeton limité y est refusé (403).
+Route::middleware(['auth:sanctum', 'throttle:60,1', 'full.token'])->group(function (): void {
     Route::get('/user', [AuthController::class, 'show']);
-    
+    Route::post('/user/change-password', [PasswordController::class, 'update'])
+        ->middleware('throttle:5,1,change-password');
+
     // MFA
     Route::get('/mfa/status', [MfaController::class, 'status']);
-    Route::post('/mfa/setup', [MfaController::class, 'setup']);
-    Route::post('/mfa/enable', [MfaController::class, 'enable']);
     Route::post('/mfa/disable', [MfaController::class, 'disable']);
 
     // Médecins et créneaux disponibles
@@ -77,6 +87,7 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
     
     // Administration (réservé au rôle 'admin')
     Route::prefix('admin')->group(function (): void {
+        Route::get('/indicators', [AdminIndicatorController::class, 'index']);
         Route::get('/users', [AdminUserController::class, 'index']);
         Route::post('/users', [AdminUserController::class, 'store']);
         Route::get('/users/{user}', [AdminUserController::class, 'show']);
