@@ -17,29 +17,30 @@ class DatabaseSeeder extends Seeder
     {
         // Créer des utilisateurs de test pour chaque rôle (environnement local uniquement)
         if (app()->environment('local')) {
-            // Patient
-            User::factory()->patient()->create([
-                'name' => 'Patient Test',
-                'email' => 'patient@example.test',
-            ]);
+            $accounts = [
+                ['name' => 'Patient Test', 'email' => 'patient@example.test', 'role' => User::ROLE_PATIENT, 'specialty' => null],
+                ['name' => 'Dr. Médecin', 'email' => 'doctor@example.test', 'role' => User::ROLE_DOCTOR, 'specialty' => 'Médecine générale'],
+                ['name' => 'Secrétaire Test', 'email' => 'secretary@example.test', 'role' => User::ROLE_SECRETARY, 'specialty' => null],
+                ['name' => 'Admin Test', 'email' => 'admin@example.test', 'role' => User::ROLE_ADMIN, 'specialty' => null],
+            ];
 
-            // Médecin (MFA requis mais désactivé pour les tests locaux)
-            User::factory()->doctor()->create([
-                'name' => 'Dr. Médecin',
-                'email' => 'doctor@example.test',
-            ]);
+            foreach ($accounts as $account) {
+                $user = User::query()->firstOrCreate(
+                    ['email' => $account['email']],
+                    [
+                        'name' => $account['name'],
+                        'password' => 'password', // Compte de démonstration local uniquement.
+                        'phone' => '06 00 00 00 00',
+                    ],
+                );
 
-            // Secrétaire (MFA requis mais désactivé pour les tests locaux)
-            User::factory()->secretary()->create([
-                'name' => 'Secrétaire Test',
-                'email' => 'secretary@example.test',
-            ]);
-
-            // Administrateur (MFA requis mais désactivé pour les tests locaux)
-            User::factory()->admin()->create([
-                'name' => 'Admin Test',
-                'email' => 'admin@example.test',
-            ]);
+                $user->forceFill([
+                    'name' => $account['name'],
+                    'role' => $account['role'],
+                    'specialty' => $account['specialty'],
+                    'mfa_enabled' => false,
+                ])->save();
+            }
         }
     }
 }
