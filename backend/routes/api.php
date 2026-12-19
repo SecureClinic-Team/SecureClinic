@@ -1,20 +1,33 @@
 <?php
 
+use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\MedicalAccessLogController;
+use App\Http\Controllers\Api\MfaController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PatientRecordController;
 use App\Http\Controllers\Api\PrescriptionController;
+use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\StaffAppointmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok']));
+
+// Authentification (rate limited pour éviter les abus)
+Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:3,1');
 Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:5,1');
+Route::post('/logout', [AuthController::class, 'destroy'])->middleware(['auth:sanctum', 'throttle:10,1']);
 
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
     Route::get('/user', [AuthController::class, 'show']);
+    
+    // MFA
+    Route::get('/mfa/status', [MfaController::class, 'status']);
+    Route::post('/mfa/setup', [MfaController::class, 'setup']);
+    Route::post('/mfa/enable', [MfaController::class, 'enable']);
+    Route::post('/mfa/disable', [MfaController::class, 'disable']);
 
     // Médecins et créneaux disponibles
     Route::get('/doctors', [DoctorController::class, 'index']);
@@ -61,4 +74,16 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
 
     // Journal d'accès médical (lecture seule, réservé à l'administrateur)
     Route::get('/medical-access-logs', [MedicalAccessLogController::class, 'index']);
+    
+    // Administration (réservé au rôle 'admin')
+    Route::prefix('admin')->group(function (): void {
+        Route::get('/users', [AdminUserController::class, 'index']);
+        Route::post('/users', [AdminUserController::class, 'store']);
+        Route::get('/users/{user}', [AdminUserController::class, 'show']);
+        Route::patch('/users/{user}', [AdminUserController::class, 'update']);
+        Route::delete('/users/{user}', [AdminUserController::class, 'destroy']);
+        Route::post('/users/{user}/unlock', [AdminUserController::class, 'unlock']);
+        Route::post('/users/{user}/force-mfa', [AdminUserController::class, 'forceMfa']);
+        Route::post('/users/{user}/reset-password', [AdminUserController::class, 'resetPassword']);
+    });
 });
