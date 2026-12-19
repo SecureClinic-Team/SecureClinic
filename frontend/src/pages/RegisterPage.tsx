@@ -1,49 +1,58 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { register } from '../api/auth.ts'
+import { homePathOf } from '../auth/screens.ts'
+import { useAuth } from '../auth/useAuth.ts'
 import AuthLayout from '../components/AuthLayout.tsx'
+import EmailField from '../components/EmailField.tsx'
 import TextField from '../components/TextField.tsx'
+import { useLang } from '../i18n/useLang.ts'
 
 const MIN_PASSWORD_LENGTH = 12
 
 // Inscription réservée aux patients : aucun champ de rôle, le serveur l'impose.
 // Ces contrôles aident l'utilisateur. L'API doit les refaire de son côté.
 export default function RegisterPage() {
+  const { t } = useLang()
+  const { signIn } = useAuth()
+  const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
-  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const mismatch = confirmation !== '' && confirmation !== password
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (password !== confirmation) return
-    // TODO : appeler l'API Laravel et afficher une réponse neutre
-    // (ne jamais révéler si l'adresse e-mail existe déjà).
-    setNotice("L'inscription n'est pas encore disponible")
+    const form = new FormData(event.currentTarget)
+    setBusy(true)
+    setError('')
+    try {
+      const user = await register(String(form.get('name')), String(form.get('email')), password, confirmation)
+      signIn(user)
+      navigate(homePathOf(user.role))
+    } catch {
+      // Un seul message pour toutes les causes : on ne dit jamais
+      // si l'adresse e-mail existe déjà.
+      setError('Inscription impossible. Vérifiez vos informations, ou connectez-vous si vous avez déjà un compte.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <AuthLayout title="Créer un compte" intro="Réservé aux patients">
       <form onSubmit={handleSubmit}>
         <TextField label="Nom complet" type="text" name="name" autoComplete="name" />
-        <TextField
-          label="Adresse e-mail"
-          // type="text" : un champ "email" cache la position du curseur
-          type="text"
-          inputMode="email"
-          pattern="[^@\s]+@[^@\s]+"
-          title="Une adresse e-mail, par exemple nom@exemple.com"
-          autoCapitalize="none"
-          spellCheck={false}
-          name="email"
-          autoComplete="email"
-        />
+        <EmailField label="Adresse e-mail" name="email" autoComplete="email" />
         <TextField
           label="Mot de passe"
           type="password"
           name="password"
           autoComplete="new-password"
           minLength={MIN_PASSWORD_LENGTH}
-          hint={`${MIN_PASSWORD_LENGTH} caractères minimum`}
+          hint={t('{n} caractères minimum, avec majuscule, minuscule, chiffre et symbole', { n: MIN_PASSWORD_LENGTH })}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
@@ -58,16 +67,20 @@ export default function RegisterPage() {
         />
         {mismatch && (
           <p className="error" role="alert">
-            Les deux mots de passe sont différents
+            {t('Les deux mots de passe sont différents')}
           </p>
         )}
-        <button type="submit">Créer mon compte</button>
-        <p className="notice" role="status">
-          {notice}
-        </p>
+        <button type="submit" disabled={busy}>
+          {t('Créer mon compte')}
+        </button>
+        {error && (
+          <p className="error" role="alert">
+            {t(error)}
+          </p>
+        )}
       </form>
       <p className="switch">
-        Déjà inscrit ? <Link to="/connexion">Se connecter</Link>
+        {t('Déjà inscrit ?')} <Link to="/connexion">{t('Se connecter')}</Link>
       </p>
     </AuthLayout>
   )
