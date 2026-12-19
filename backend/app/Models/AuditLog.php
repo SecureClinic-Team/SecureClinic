@@ -29,6 +29,7 @@ class AuditLog extends Model
     public const EVENT_RECORD_UPDATED = 'record.updated';
     public const EVENT_RECORD_DELETED = 'record.deleted';
     public const EVENT_PASSWORD_RESET = 'password.reset';
+    public const EVENT_PASSWORD_CHANGED = 'password.changed';
 
     /**
      * Append-only: no updated_at

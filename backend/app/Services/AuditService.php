@@ -274,6 +274,22 @@ class AuditService
     }
 
     /**
+     * Log self-service password change (never stores any password value)
+     */
+    public function logPasswordChanged(User $user): AuditLog
+    {
+        return $this->log(
+            AuditLog::EVENT_PASSWORD_CHANGED,
+            "Password changed by user #{$user->id}",
+            $user,
+            $user,
+            null,
+            null,
+            severity: 'warning'
+        );
+    }
+
+    /**
      * Get logs for a specific user
      */
     public function getUserLogs(User $user, int $limit = 50): Collection
