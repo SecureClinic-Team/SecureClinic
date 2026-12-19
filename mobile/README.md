@@ -25,10 +25,10 @@ Puis lancer `a` dans le terminal Expo pour Android ou `i` pour iOS. Pour démarr
 Définir `EXPO_PUBLIC_API_URL` dans `mobile/.env` comme origine de l'API, sans suffixe `/api` :
 
 ```dotenv
-EXPO_PUBLIC_API_URL=http://10.0.2.2:8000
+EXPO_PUBLIC_API_URL=http://10.0.2.2:8080
 ```
 
-`10.0.2.2` désigne la machine hôte depuis l'émulateur Android. Pour un appareil physique, utiliser l'adresse IP locale de la machine qui exécute l'API. Sur le simulateur iOS, `http://localhost:8000` peut être utilisé. Le code exige HTTPS hors mode développement. Ne pas commiter `.env` ni un jeton.
+`10.0.2.2` désigne la machine hôte depuis l'émulateur Android. Pour un appareil physique, utiliser l'adresse IP locale de la machine qui exécute l'API, avec le port `8080` par défaut dans `compose.yaml`. Sur le simulateur iOS, `http://localhost:8080` peut être utilisé. Le code exige HTTPS hors mode développement. Ne pas commiter `.env` ni un jeton.
 
 ## Fonctionnalités
 
