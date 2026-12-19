@@ -12,9 +12,9 @@ Responsable : Mouad (P7). Les responsables ci-dessous sont proposés selon la r�
 | A04 Cryptographic Failures | HTTPS, hash Laravel, revue | Réponses web et API en TLS avec certificat local validé | [Preuves Sprint 0](evidence/infra-sprint-0/README.md) | Mouad, Bachir | TLS local vérifié. Certificat public et stockage à vérifier. |
 | A05 Injection | SAST, ZAP, Pest | Entrée malveillante acceptée → rejet ou traitement sûr | Validation et requêtes paramétrées / PR à renseigner | Bachir, Noura | À faire |
 | A06 Insecure Design | STRIDE, Threat Dragon | Architecture prévue → pile intégrée et risques résiduels suivis | [Modèle V2 et preuves P7](P07.md) | Mouad | V2 documentée. Validation des contrôles restants en équipe. |
-| A07 Authentication Failures | Sanctum, MFA, Pest | Tentatives répétées → 429 | Limitation et authentification / PR à renseigner | Bachir, Noura | À faire |
+| A07 Authentication Failures | Sanctum, TOTP, tests Laravel | Connexion répétée → limitation et verrouillage | [CI backend](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/50432210718/job/155608218798) | Bachir, Noura | MFA et verrouillage testés. Enrôlement initial à valider avec la PR #69. |
 | A08 Software or Data Integrity Failures | CI, revue, digest Docker | Artefact non vérifié → rejet | Vérification intégrité / PR à renseigner | Handache, Mouad | À faire |
-| A09 Security Logging and Alerting Failures | Prometheus, Grafana | Échecs login invisibles → alerte | Instrumentation / PR à renseigner | Imane | À faire |
+| A09 Security Logging and Alerting Failures | Journaux Laravel, Prometheus, Grafana | Événement de sécurité → trace et métrique de connexion | [Journalisation](../journal-audit.md), [P5](P05.md) | Imane | Journalisation et monitoring intégrés. Réception et rétention des alertes en préproduction à vérifier. |
 | A10 Mishandling of Exceptional Conditions | Pest, gestion exceptions | Exception divulgue trace → erreur générique et refus sûr | Gestion exceptions / PR à renseigner | Bachir, Noura | À faire |
 
 ## API — OWASP 2023
@@ -22,10 +22,10 @@ Responsable : Mouad (P7). Les responsables ci-dessous sont proposés selon la r�
 | Risque | Contrôle / outil | Test avant → après attendu | Correction / PR | Responsable | Statut |
 |---|---|---|---|---|---|
 | API1 Broken Object Level Authorization | Policies, Pest | Lecture d’un dossier tiers → 404 | [Test Laravel](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48183255690/job/147891514772) | Bachir, Noura | Lecture vérifiée. Autres actions à vérifier. |
-| API2 Broken Authentication | Sanctum, MFA | Token invalide accepté → 401 | Middleware / PR à renseigner | Bachir | À faire |
+| API2 Broken Authentication | Sanctum, TOTP | Authentification et MFA vérifiés par la suite Laravel | [CI backend](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/50432210718/job/155608218798) | Bachir | Flux MFA intégré à vérifier avec la PR #69. |
 | API3 Broken Object Property Level Authorization | Resources, validation | Champ privé exposé ou modifiable → filtré | Autorisation des champs / PR à renseigner | Bachir | À faire |
 | API4 Unrestricted Resource Consumption | Rate limit, pagination | Requêtes excessives → 429 | Quotas / PR à renseigner | Bachir, Noura | À faire |
-| API5 Broken Function Level Authorization | RBAC, Pest | Patient appelle route admin → 403 | Policy par rôle / PR à renseigner | Bachir, Noura | À faire |
+| API5 Broken Function Level Authorization | RBAC, tests Laravel | Un patient appelle une route admin → accès refusé | [CI backend](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/50432210718/job/155608218798) | Bachir, Noura | Tests de rôles réussis. Parcours client à vérifier. |
 | API6 Unrestricted Access to Sensitive Business Flows | Quotas métier | Réservations abusives → limitées | Règles métier / PR à renseigner | Bachir | À faire |
 | API7 Server Side Request Forgery | Revue des appels sortants | URL interne fournie → refus | Allowlist ou absence de fonctionnalité confirmée / PR à renseigner | Bachir | Applicabilité à vérifier |
 | API8 Security Misconfiguration | ZAP, CORS, config | Origine interdite → refus | Config / PR à renseigner | Noura, Bachir | À faire |
@@ -36,7 +36,7 @@ Responsable : Mouad (P7). Les responsables ci-dessous sont proposés selon la r�
 
 | Risque | Contrôle / outil | Test avant → après attendu | Correction / PR | Responsable | Statut |
 |---|---|---|---|---|---|
-| M1 Improper Credential Usage | Gitleaks, SecureStore | Secret en dur → absent du code | Variables et stockage sécurisé / PR à renseigner | Mouad | Gitleaks testé, mobile à faire |
+| M1 Improper Credential Usage | Gitleaks, SecureStore | Jeton stocké avec SecureStore dans le client patient | [P8](P08.md), [PR mobile #68](https://github.com/SecureClinic-Team/SecureClinic/pull/68) | Mouad | Gitleaks testé. Intégration et cycle de vie du jeton mobile à vérifier. |
 | M2 Inadequate Supply Chain Security | npm audit, lockfile | Dépendance vulnérable → corrigée | Mise à jour / PR à renseigner | Mouad, Bachir | À faire |
 | M3 Insecure Authentication/Authorization | Sanctum, contrôles serveur | Token invalide → 401 | Auth serveur / PR à renseigner | Mouad, Bachir | À faire |
 | M4 Insufficient Input/Output Validation | Validation client et serveur | Entrée invalide → rejet serveur | Validation / PR à renseigner | Mouad, Bachir | À faire |
