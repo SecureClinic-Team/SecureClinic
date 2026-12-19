@@ -9,6 +9,20 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property string $password
+ * @property string $role
+ * @property int $failed_login_attempts
+ * @property \Illuminate\Support\Carbon|null $locked_until
+ * @property string|null $mfa_secret
+ * @property bool $mfa_enabled
+ * @property \Illuminate\Support\Carbon|null $email_verified_at
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ */
 class User extends Authenticatable
 {
     public const ROLE_PATIENT = 'patient';
@@ -29,6 +43,7 @@ class User extends Authenticatable
      */
     protected $attributes = [
         'role' => self::ROLE_PATIENT,
+        'mfa_enabled' => false,
     ];
 
     /**
@@ -53,6 +68,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'mfa_secret',
     ];
 
     /**
@@ -65,6 +81,9 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'locked_until' => 'datetime',
+            'mfa_enabled' => 'boolean',
+            'mfa_required' => 'boolean',
         ];
     }
 
@@ -139,6 +158,56 @@ class User extends Authenticatable
     public function issuedPrescriptions(): HasMany
     {
         return $this->hasMany(Prescription::class, 'doctor_id');
+    }
+
+    /**
+     * Vérifier si l'utilisateur fait partie du personnel (doctor, secretary, admin)
+     * Le personnel doit avoir MFA activé
+     */
+    public function isStaff(): bool
+    {
+        return in_array($this->role, ['doctor', 'secretary', 'admin'], true);
+    }
+
+    /**
+     * Vérifier si le compte est verrouillé
+     */
+    public function isLocked(): bool
+    {
+        return $this->locked_until?->isFuture() ?? false;
+    }
+
+    /**
+     * Incrémenter le compteur d'échecs de connexion
+     * Verrouiller le compte après 5 échecs (15 minutes)
+     */
+    public function incrementFailedLoginAttempts(): void
+    {
+        $this->failed_login_attempts++;
+
+        if ($this->failed_login_attempts >= 5) {
+            $this->locked_until = now()->addMinutes(15);
+        }
+
+        $this->save();
+    }
+
+    /**
+     * Réinitialiser le compteur d'échecs après une connexion réussie
+     */
+    public function resetFailedLoginAttempts(): void
+    {
+        $this->failed_login_attempts = 0;
+        $this->locked_until = null;
+        $this->save();
+    }
+
+    /**
+     * Vérifier si le MFA doit être obligatoire pour cet utilisateur
+     */
+    public function requiresMfa(): bool
+    {
+        return $this->isStaff();
     }
 
     /**
