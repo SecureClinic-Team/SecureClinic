@@ -28,7 +28,7 @@ function textWidth(input: HTMLInputElement, text: string) {
 
 // Remplace le curseur du navigateur par un trait qui glisse d'une position à
 // l'autre. Sans JavaScript ou hors du champ, le curseur normal reste.
-// shortcut: texte de gauche à droite uniquement.
+// shortcut: texte de gauche à droite uniquement (en arabe, le curseur du navigateur reste).
 export default function useSmoothCaret(
   inputRef: RefObject<HTMLInputElement | null>,
   caretRef: RefObject<HTMLSpanElement | null>,
@@ -44,8 +44,9 @@ export default function useSmoothCaret(
       if (!input || !caret) return
       const { selectionStart, selectionEnd } = input
       // Pas de curseur hors du champ ni pendant une sélection de texte
+      const rtl = getComputedStyle(input).direction === 'rtl'
       const visible =
-        document.activeElement === input && selectionStart !== null && selectionStart === selectionEnd
+        !rtl && document.activeElement === input && selectionStart !== null && selectionStart === selectionEnd
       input.classList.toggle('has-caret', visible)
       if (!visible) {
         caret.classList.remove('on')
