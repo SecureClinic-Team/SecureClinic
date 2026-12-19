@@ -50,7 +50,8 @@ class PrescriptionTest extends TestCase
         $createResponse->assertCreated()
             ->assertJsonPath('data.medication', 'Paracétamol 1 g')
             ->assertJsonPath('data.doctor', 'Dr Amina Benali')
-            ->assertJsonMissingPath('data.pdf_path');
+            ->assertJsonMissingPath('data.pdf_path')
+            ->assertJsonMissingPath('data.pdf_sha256');
 
         $prescriptionId = (int) $createResponse->json('data.id');
         $prescription = Prescription::query()->findOrFail($prescriptionId);

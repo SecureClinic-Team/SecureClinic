@@ -64,14 +64,15 @@ class AppointmentSlotService
     }
 
     /**
-     * Validate that a requested appointment time is a bookable future half-hour slot within horizon.
+     * Validate that a requested appointment time is one of the clinic's daily slots
+     * (the same ones /slots offers), in the future and within the booking horizon.
      */
     public function isValidBookingTime(CarbonInterface $startsAt, ?CarbonInterface $now = null): bool
     {
         $reference = ($now !== null ? CarbonImmutable::instance($now) : CarbonImmutable::now('UTC'))->utc();
         $target = CarbonImmutable::instance($startsAt)->utc();
 
-        if ($target->second !== 0 || ! in_array($target->minute, [0, 30], true)) {
+        if ($target->second !== 0 || ! in_array([$target->hour, $target->minute], self::DAILY_SLOTS, true)) {
             return false;
         }
 
