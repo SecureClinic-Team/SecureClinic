@@ -6,8 +6,8 @@ import TextField from '../components/TextField.tsx'
 import useLoad from '../components/useLoad.ts'
 import { useLang } from '../i18n/useLang.ts'
 
-// L'écran « Mon profil » du patient : ses informations et le changement de mot de passe.
-export default function PatientProfilePage() {
+// L'écran « Mon profil », le même pour tous les rôles : ses informations et le changement de mot de passe.
+export default function ProfilePage() {
   const { t } = useLang()
   const { data: profile, error: loadError } = useLoad(getProfile)
   const [current, setCurrent] = useState('')

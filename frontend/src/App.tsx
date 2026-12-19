@@ -16,7 +16,7 @@ import PatientAppointmentsPage from './pages/PatientAppointmentsPage.tsx'
 import PatientRecordPage from './pages/PatientRecordPage.tsx'
 import DoctorPatientsPage from './pages/DoctorPatientsPage.tsx'
 import PatientPrescriptionsPage from './pages/PatientPrescriptionsPage.tsx'
-import PatientProfilePage from './pages/PatientProfilePage.tsx'
+import ProfilePage from './pages/ProfilePage.tsx'
 import SecretaryAppointmentsPage from './pages/SecretaryAppointmentsPage.tsx'
 import SecretaryPatientsPage from './pages/SecretaryPatientsPage.tsx'
 import RegisterPage from './pages/RegisterPage.tsx'
@@ -28,14 +28,17 @@ const PAGES: Record<string, ReactElement> = {
   '/patient/rendez-vous': <PatientAppointmentsPage />,
   '/patient/dossier': <PatientRecordPage />,
   '/patient/ordonnances': <PatientPrescriptionsPage />,
-  '/patient/profil': <PatientProfilePage />,
+  '/patient/profil': <ProfilePage />,
   '/medecin/agenda': <DoctorAgendaPage />,
   '/medecin/patients': <DoctorPatientsPage />,
+  '/medecin/profil': <ProfilePage />,
   '/secretariat/rendez-vous': <SecretaryAppointmentsPage />,
   '/secretariat/patients': <SecretaryPatientsPage />,
+  '/secretariat/profil': <ProfilePage />,
   '/admin/comptes': <AdminAccountsPage />,
   '/admin/audit': <AdminAuditPage />,
   '/admin/indicateurs': <AdminIndicatorsPage />,
+  '/admin/profil': <ProfilePage />,
 }
 
 // La racine "/" envoie vers l'accueil du rôle, ou vers la connexion.

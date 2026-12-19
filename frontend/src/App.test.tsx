@@ -108,3 +108,11 @@ test('sur petit écran, le bouton Menu ouvre la liste des écrans', () => {
   const menu = screen.getByRole('navigation', { name: 'Menu mobile' })
   expect(menu.textContent).toContain('Patients')
 })
+
+test('chaque rôle a son écran « Mon profil » dans le menu', () => {
+  for (const role of ['patient', 'medecin', 'secretaire', 'admin'] as const) {
+    signInAs(role)
+    expect(screen.getByRole('navigation', { name: 'Menu principal' }).textContent).toContain('Mon profil')
+    cleanup()
+  }
+})

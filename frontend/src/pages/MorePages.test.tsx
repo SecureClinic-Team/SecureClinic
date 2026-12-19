@@ -8,7 +8,7 @@ import AdminIndicatorsPage from './AdminIndicatorsPage.tsx'
 import DoctorAgendaPage from './DoctorAgendaPage.tsx'
 import DoctorPatientsPage from './DoctorPatientsPage.tsx'
 import PatientPrescriptionsPage from './PatientPrescriptionsPage.tsx'
-import PatientProfilePage from './PatientProfilePage.tsx'
+import ProfilePage from './ProfilePage.tsx'
 import SecretaryAppointmentsPage from './SecretaryAppointmentsPage.tsx'
 import SecretaryPatientsPage from './SecretaryPatientsPage.tsx'
 
@@ -156,7 +156,7 @@ test("ordonnances : un fichier qui n'est pas un PDF donne le message générique
 })
 
 test('profil : un mot de passe trop court est refusé', async () => {
-  render(<PatientProfilePage />)
+  render(<ProfilePage />)
   await screen.findByText('patient@exemple.com')
   fireEvent.change(screen.getByLabelText('Mot de passe actuel'), { target: { value: 'Ancien-Mot-2026!' } })
   fireEvent.change(screen.getByLabelText('Nouveau mot de passe'), { target: { value: 'court' } })
@@ -166,7 +166,7 @@ test('profil : un mot de passe trop court est refusé', async () => {
 })
 
 test('profil : deux mots de passe différents sont refusés, deux identiques acceptés', async () => {
-  render(<PatientProfilePage />)
+  render(<ProfilePage />)
   await screen.findByText('patient@exemple.com')
   const set = (label: string, value: string) =>
     fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -286,7 +286,7 @@ test("admin : le journal se filtre sur les échecs et n'a aucun bouton", async (
 })
 
 test("profil : un mot de passe sans symbole est refusé, et le serveur refuse un mauvais mot de passe actuel", async () => {
-  render(<PatientProfilePage />)
+  render(<ProfilePage />)
   await screen.findByText('patient@exemple.com')
   const set = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
   const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Modifier le mot de passe' }))
@@ -325,7 +325,7 @@ test('agenda et rendez-vous de la secrétaire : un rendez-vous annulé est gris�
 })
 
 test('un champ mot de passe peut être affiché puis masqué, pas un champ e-mail', async () => {
-  render(<PatientProfilePage />)
+  render(<ProfilePage />)
   await screen.findByText('patient@exemple.com')
   const field = screen.getByLabelText('Mot de passe actuel') as HTMLInputElement
   expect(field.type).toBe('password')
