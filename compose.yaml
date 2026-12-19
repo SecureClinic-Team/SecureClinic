@@ -51,6 +51,8 @@ services:
       DB_USERNAME: secureclinic_app
       DB_PASSWORD: ${POSTGRES_APP_PASSWORD:?Renseigner POSTGRES_APP_PASSWORD dans .env}
     networks: [app, db]
+    volumes:
+      - prescription-data:/var/www/app/storage/app/private
     depends_on:
       postgres:
         condition: service_healthy
@@ -184,6 +186,7 @@ networks:
 
 volumes:
   postgres-data:
+  prescription-data:
   prometheus-data:
   grafana-data:
   alertmanager-data:
