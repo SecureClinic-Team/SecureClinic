@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\AdminIndicatorController;
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\MedicalAccessLogController;
 use App\Http\Controllers\Api\MfaController;
+use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PatientRecordController;
 use App\Http\Controllers\Api\PrescriptionController;
@@ -30,6 +32,8 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
 // Tout le reste exige un jeton complet : le jeton limité y est refusé (403).
 Route::middleware(['auth:sanctum', 'throttle:60,1', 'full.token'])->group(function (): void {
     Route::get('/user', [AuthController::class, 'show']);
+    Route::post('/user/change-password', [PasswordController::class, 'update'])
+        ->middleware('throttle:5,1,change-password');
 
     // MFA
     Route::get('/mfa/status', [MfaController::class, 'status']);
@@ -83,6 +87,7 @@ Route::middleware(['auth:sanctum', 'throttle:60,1', 'full.token'])->group(functi
     
     // Administration (réservé au rôle 'admin')
     Route::prefix('admin')->group(function (): void {
+        Route::get('/indicators', [AdminIndicatorController::class, 'index']);
         Route::get('/users', [AdminUserController::class, 'index']);
         Route::post('/users', [AdminUserController::class, 'store']);
         Route::get('/users/{user}', [AdminUserController::class, 'show']);

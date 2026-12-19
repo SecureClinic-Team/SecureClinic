@@ -90,11 +90,31 @@
 
 ---
 
-## 5. Journal d’accès médical
+## 5. Journal d’accès médical, indicateurs admin et mot de passe
 
 | Méthode | Endpoint | Rôles autorisés | Description |
 |---|---|---|---|
-| `GET` | `/api/medical-access-logs` | `admin` | 100 derniers événements d’accès aux dossiers/ordonnances (lecture seule, table append-only immuable) |
+| `GET` | `/api/medical-access-logs` | `admin` | Journal paginé des accès aux dossiers/ordonnances (lecture seule, table append-only immuable) |
+| `GET` | `/api/admin/indicators` | `admin` (`403` autres rôles) | Indicateurs de sécurité agrégés (`failed_logins_24h`, `locked_accounts`, `mfa_coverage`, `audit_events_24h`) — aucune donnée nominative |
+| `POST` | `/api/user/change-password` | Tous connectés (jeton complet) | Changement de mot de passe (`current_password`, `password`, `password_confirmation`) — `throttle:5,1`, politique forte + non compromis, révocation des autres jetons, audit `password.changed` |
+
+### Exemple `GET /api/admin/indicators`
+```json
+{
+  "data": {
+    "failed_logins_24h": 2,
+    "locked_accounts": 1,
+    "mfa_coverage": 67,
+    "audit_events_24h": 15
+  }
+}
+```
+- `mfa_coverage` est un pourcentage entier arrondi, calculé uniquement sur le personnel (`doctor`, `secretary`, `admin`).
+
+### Exemple `POST /api/user/change-password`
+- **Entrée :** `{ "current_password": "...", "password": "...", "password_confirmation": "..." }`
+- **Succès (`200`) :** `{ "message": "Mot de passe modifié avec succès." }`
+- **Erreurs :** `422` (ancien mot de passe invalide avec message générique, mot de passe identique à l’ancien, ou politique 12+ caractères / complexité / compromis non respectée), `401` (non authentifié), `403` (jeton limité `mfa:setup`), `429` (`throttle:5,1`).
 
 ---
 
