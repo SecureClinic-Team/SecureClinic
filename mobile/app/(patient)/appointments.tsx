@@ -294,7 +294,7 @@ function formatTime(value: string): string {
   return Number.isNaN(date.getTime()) ? 'Heure indisponible' : new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(date);
 }
 
-function getCalendarCells(month: Date): Array<Date | null> {
+function getCalendarCells(month: Date): (Date | null)[] {
   const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
   const offset = (firstDay.getDay() + 6) % 7;
   const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
