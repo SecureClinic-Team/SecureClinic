@@ -1,0 +1,3 @@
+﻿# Ignore test passwords in DatabaseSeeder history (commit 6f36909, removed in d336604)
+# These were development/test credentials only, never used in production
+database/seeders/DatabaseSeeder.php:*
