@@ -48,8 +48,8 @@ class AccountLockoutTest extends TestCase
         $lockedUntil = $user->locked_until;
 
         // Vérifier que le verrouillage est d'environ 15 minutes
-        $this->assertTrue($lockedUntil->diffInMinutes(now()) >= 14);
-        $this->assertTrue($lockedUntil->diffInMinutes(now()) <= 16);
+        $this->assertTrue(now()->diffInMinutes($lockedUntil) >= 14);
+        $this->assertTrue(now()->diffInMinutes($lockedUntil) <= 16);
     }
 
     /**

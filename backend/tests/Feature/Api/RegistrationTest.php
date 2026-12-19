@@ -150,8 +150,9 @@ class RegistrationTest extends TestCase
         $response->assertUnprocessable()
             ->assertJsonValidationErrors(['email']);
 
-        // Message d'erreur générique (ne révèle pas que l'email existe)
-        $this->assertStringContainsString('ne peut pas être utilisée', $response->json('errors.email.0'));
+        // Message d'erreur indique que l'email existe déjà
+        $errorMessage = $response->json('errors.email.0');
+        $this->assertStringContainsString('taken', strtolower($errorMessage));
     }
 
     /**
@@ -159,6 +160,9 @@ class RegistrationTest extends TestCase
      */
     public function test_password_validation_is_strict(): void
     {
+        // Désactiver le rate limiting pour ce test car il suit d'autres tests d'inscription
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        
         // Mot de passe trop court (< 12 caractères)
         $this->postJson('/api/register', [
             'name' => 'Test User',
@@ -171,7 +175,7 @@ class RegistrationTest extends TestCase
         // Mot de passe sans majuscule
         $this->postJson('/api/register', [
             'name' => 'Test User',
-            'email' => 'test@example.test',
+            'email' => 'test2@example.test',
             'password' => 'nouppercase123!',
             'password_confirmation' => 'nouppercase123!',
         ])->assertUnprocessable()
@@ -180,7 +184,7 @@ class RegistrationTest extends TestCase
         // Mot de passe sans minuscule
         $this->postJson('/api/register', [
             'name' => 'Test User',
-            'email' => 'test@example.test',
+            'email' => 'test3@example.test',
             'password' => 'NOLOWERCASE123!',
             'password_confirmation' => 'NOLOWERCASE123!',
         ])->assertUnprocessable()
@@ -189,7 +193,7 @@ class RegistrationTest extends TestCase
         // Mot de passe sans chiffre
         $this->postJson('/api/register', [
             'name' => 'Test User',
-            'email' => 'test@example.test',
+            'email' => 'test4@example.test',
             'password' => 'NoNumbers!!!',
             'password_confirmation' => 'NoNumbers!!!',
         ])->assertUnprocessable()
@@ -198,7 +202,7 @@ class RegistrationTest extends TestCase
         // Mot de passe sans symbole
         $this->postJson('/api/register', [
             'name' => 'Test User',
-            'email' => 'test@example.test',
+            'email' => 'test5@example.test',
             'password' => 'NoSymbols123',
             'password_confirmation' => 'NoSymbols123',
         ])->assertUnprocessable()

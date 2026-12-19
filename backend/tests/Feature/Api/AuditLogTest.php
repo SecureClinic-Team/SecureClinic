@@ -27,12 +27,12 @@ class AuditLogTest extends TestCase
     {
         $user = User::factory()->patient()->create([
             'email' => 'test@example.test',
-            'password' => 'SecureP@ssw0rd123!',
+            'password' => 'UniqueTestP@ss2026!XyZ',
         ]);
 
         $this->postJson('/api/login', [
             'email' => 'test@example.test',
-            'password' => 'SecureP@ssw0rd123!',
+            'password' => 'UniqueTestP@ss2026!XyZ',
         ])->assertOk();
 
         // Vérifier que le log existe
@@ -82,8 +82,8 @@ class AuditLogTest extends TestCase
         $this->postJson('/api/register', [
             'name' => 'New User',
             'email' => 'new@example.test',
-            'password' => 'SecureP@ssw0rd123!',
-            'password_confirmation' => 'SecureP@ssw0rd123!',
+            'password' => 'UniqueTestP@ss2026!XyZ',
+            'password_confirmation' => 'UniqueTestP@ss2026!XyZ',
         ])->assertCreated();
 
         // Vérifier que le log existe
@@ -335,7 +335,7 @@ class AuditLogTest extends TestCase
         $this->auditService->logLoginSuccess($user); // info
         $this->auditService->logAccountLocked($user); // critical
 
-        $criticalLogs = $this->auditService->getCriticalLogs(7, 100);
+        $criticalLogs = $this->auditService->getCriticalLogs(7);
 
         $this->assertCount(1, $criticalLogs);
         $this->assertEquals('critical', $criticalLogs->first()->severity);
