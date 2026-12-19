@@ -5,6 +5,7 @@
 /secrets/
 /backups/
 /zap-out/
+/p4-reports/
 *.key
 *.pem
 *.pfx

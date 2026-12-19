@@ -1,0 +1,47 @@
+groups:
+  - name: secureclinic-security
+    rules:
+      - alert: SecureClinicRepeatedLoginFailures
+        expr: increase(secureclinic_login_failures_total[5m]) >= 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Plusieurs identifiants invalides sur /api/login
+          description: Au moins cinq réponses 401 à POST /api/login ont été observées sur cinq minutes.
+
+      - alert: SecureClinicLoginRateLimited
+        expr: increase(secureclinic_login_rate_limited_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Limitation de débit déclenchée sur /api/login
+          description: Nginx a renvoyé au moins une réponse 429 à POST /api/login sur cinq minutes.
+
+      - alert: SecureClinicHttpServerErrors
+        expr: increase(secureclinic_http_responses_total{status_class="5xx"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Réponse HTTP 5xx observée à Nginx
+          description: Au moins une réponse 5xx a été observée sur cinq minutes.
+
+      - alert: SecureClinicHttpClientErrorSpike
+        expr: increase(secureclinic_http_responses_total{status_class="4xx"}[5m]) >= 20
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Hausse des réponses HTTP 4xx
+          description: Au moins vingt réponses 4xx ont été observées sur cinq minutes.
+
+      - alert: SecureClinicNginxMetricsExporterDown
+        expr: up{job="secureclinic-nginx-edge"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Collecteur de métriques Nginx indisponible
+          description: Prometheus ne peut plus joindre le collecteur de métriques Nginx.

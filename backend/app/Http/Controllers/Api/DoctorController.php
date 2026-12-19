@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Api\Concerns\PaginatesApiResults;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\DoctorResource;
+use App\Models\User;
+use App\Services\AppointmentSlotService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+class DoctorController extends Controller
+{
+    use PaginatesApiResults;
+
+    public function __construct(
+        private readonly AppointmentSlotService $slots,
+    ) {}
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $doctors = User::query()
+            ->where('role', User::ROLE_DOCTOR)
+            ->orderBy('name')
+            ->paginate($this->resolvePerPage($request), ['id', 'name', 'specialty']);
+
+        return DoctorResource::collection($doctors);
+    }
+
+    public function slots(int $doctor): JsonResponse
+    {
+        $doctorUser = User::query()
+            ->where('role', User::ROLE_DOCTOR)
+            ->findOrFail($doctor, ['id', 'role']);
+
+        return response()->json([
+            'data' => $this->slots->availableSlots($doctorUser),
+        ]);
+    }
+}
