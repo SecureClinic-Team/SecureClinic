@@ -1,22 +1,43 @@
-## Description
+## Description du changement
 
-<!-- Qu'est-ce que cette PR change, et pourquoi ? -->
+<!-- Décrire ce qui change et pourquoi. -->
+
+## Type de changement
+
+- [ ] Fonctionnalité (`feature`)
+- [ ] Correction (`fix`)
+- [ ] Documentation
+- [ ] CI / pipeline
+- [ ] Sécurité
+- [ ] Autre :
+
+## Issue associée
 
 Closes #
 
-## Comment tester
+## Tests ou vérifications effectués
 
-<!-- Les étapes pour vérifier que ça fonctionne. -->
+<!-- Indiquer les commandes ou vérifications effectuées, ou préciser N/A. -->
 
-## Checklist sécurité
+## Captures d'écran ou preuves
 
-<!-- Coche ce qui s'applique. Si une case ne concerne pas cette PR, écris N/A à côté. -->
+<!-- Ajouter des captures ou preuves si nécessaire; sinon, préciser N/A. -->
 
-- [ ] L'autorisation est vérifiée côté serveur, pas seulement dans l'interface
-- [ ] Les données reçues de l'utilisateur sont validées
-- [ ] Aucun secret dans le code (mot de passe, clé, jeton, fichier .env)
-- [ ] Aucune donnée médicale ou personnelle dans les logs ni dans les messages d'erreur
-- [ ] Les tests couvrent le cas autorisé **et** le cas refusé (ex. patient A / patient B)
-- [ ] Uniquement des données fictives
-- [ ] Toute nouvelle dépendance est justifiée dans la description
-- [ ] Le modèle de menaces est mis à jour si un nouveau flux de données apparaît
+## Checklist avant soumission
+
+- [ ] Le code ou la documentation est cohérent avec le changement décrit.
+- [ ] Les tests ou vérifications applicables ont été exécutés, ou leur absence est expliquée.
+- [ ] Aucun secret n'a été ajouté.
+
+## Vérifications sécurité
+
+- [ ] Les autorisations sont vérifiées côté serveur pour tout accès protégé.
+- [ ] Les entrées utilisateur sont validées et les données sensibles sont absentes des logs.
+- [ ] Les données de test sont fictives; aucun secret ni donnée médicale réelle n'est ajouté.
+- [ ] Les cas autorisés et refusés pertinents sont couverts, ou leur absence est expliquée.
+- [ ] La fiche de sécurité ou le modèle de menaces est mis à jour si le changement l'exige.
+
+## Traçabilité
+
+- [ ] L'issue liée est référencée par `Closes #n`, ou N/A est indiqué.
+- [ ] Les preuves de vérification sont jointes ou leur absence est expliquée.

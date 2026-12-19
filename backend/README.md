@@ -32,11 +32,24 @@ Aucun compte ou mot de passe par défaut n'est livré.
 | Méthode | Route | Authentification | Description |
 |---|---|---|---|
 | `GET` | `/api/health` | Non | Vérifie que l'API répond |
-| `POST` | `/api/login` | Non, limite de 5 tentatives/minute | Échange email/mot de passe contre un jeton Sanctum |
+| `POST` | `/api/register` | Non, limite de 3 tentatives/minute | Inscription d'un nouvel utilisateur (rôle 'patient' uniquement) |
+| `POST` | `/api/login` | Non, limite de 5 tentatives/minute | Échange email/mot de passe contre un jeton Sanctum (+ code MFA si activé) |
 | `GET` | `/api/user` | Bearer token | Renvoie l'utilisateur connecté |
+| `GET` | `/api/mfa/status` | Bearer token | Vérifie le statut MFA de l'utilisateur |
+| `POST` | `/api/mfa/setup` | Bearer token | Génère un secret TOTP et retourne l'URL du QR code |
+| `POST` | `/api/mfa/enable` | Bearer token | Active MFA après vérification du code TOTP |
+| `POST` | `/api/mfa/disable` | Bearer token | Désactive MFA (patients uniquement) |
 | `GET` | `/api/records` | Bearer token | Liste uniquement les dossiers de l'utilisateur |
 | `POST` | `/api/records` | Bearer token | Crée un dossier de démonstration appartenant à l'utilisateur |
 | `GET` | `/api/records/{id}` | Bearer token | Lit un dossier appartenant à l'utilisateur ; sinon renvoie 404 |
+| `GET` | `/api/admin/users` | Bearer token (admin) | Liste tous les utilisateurs (paginé) |
+| `POST` | `/api/admin/users` | Bearer token (admin) | Crée un nouvel utilisateur (doctor, secretary, admin) |
+| `GET` | `/api/admin/users/{id}` | Bearer token (admin) | Affiche les détails d'un utilisateur |
+| `PATCH` | `/api/admin/users/{id}` | Bearer token (admin) | Modifie un utilisateur (nom, email, rôle) |
+| `DELETE` | `/api/admin/users/{id}` | Bearer token (admin) | Supprime un utilisateur |
+| `POST` | `/api/admin/users/{id}/unlock` | Bearer token (admin) | Déverrouille un compte verrouillé |
+| `POST` | `/api/admin/users/{id}/force-mfa` | Bearer token (admin) | Force l'activation MFA pour le personnel |
+| `POST` | `/api/admin/users/{id}/reset-password` | Bearer token (admin) | Réinitialise le mot de passe (génère un mot de passe temporaire) |
 
 Les dossiers ne contiennent que des données fictives de démonstration. Ne pas y enregistrer de données médicales réelles.
 
