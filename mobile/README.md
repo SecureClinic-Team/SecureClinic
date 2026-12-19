@@ -32,12 +32,16 @@ EXPO_PUBLIC_API_URL=http://10.0.2.2:8080
 
 ## Fonctionnalités
 
-- Connexion patient avec `POST /api/login` et chargement du compte via `GET /api/user`.
+- Connexion patient avec `POST /api/login`, prise en charge du défi TOTP si le compte est protégé par MFA, et chargement du compte via `GET /api/user`.
+- Création d'un compte patient avec `POST /api/register` ; le rôle patient est imposé par le serveur et le mot de passe suit sa politique de sécurité.
+- Révocation du jeton côté serveur via `POST /api/logout` à la déconnexion, puis suppression locale du jeton.
 - Restauration de session en validant le jeton auprès de l'API.
 - Consultation des rendez-vous via `GET /api/appointments`.
 - Consultation des médecins et créneaux via `GET /api/doctors` et `GET /api/doctors/{id}/slots`.
 - Réservation via `POST /api/appointments`.
+- Annulation d'un rendez-vous via `DELETE /api/appointments/{id}`, selon les règles serveur (notamment délai minimal de 24 h).
 - Consultation des dossiers du compte connecté via `GET /api/records`.
+- Consultation des ordonnances via `GET /api/prescriptions` et ouverture/partage du PDF privé via `GET /api/prescriptions/{id}/pdf`.
 - Messages d'erreur adaptés aux réponses HTTP, sans afficher le détail des erreurs serveur inconnues.
 
 L'application ne transmet jamais un `patient_id` : le serveur détermine le patient depuis le jeton authentifié. Aucun dossier n'est conservé localement après fermeture de l'écran.
@@ -55,9 +59,9 @@ L'application ne transmet jamais un `patient_id` : le serveur détermine le pati
 
 Le code actuel du dépôt expose `POST /api/login` avec un jeton Bearer Sanctum, `GET /api/user` et les routes patient documentées dans `docs/api/contract.md`. Le jeton est stocké avec Expo SecureStore, puis supprimé de l'appareil à la déconnexion.
 
-Le dépôt n'expose pas de route de déconnexion/révocation serveur. La déconnexion mobile efface donc le jeton local ; elle ne révoque pas le jeton côté serveur. Noura doit confirmer ou fournir ce mécanisme avant de considérer la révocation complète. L'inscription et la MFA ne sont pas incluses dans ce périmètre mobile.
+L'inscription mobile est réservée aux patients. Le serveur impose ce rôle et valide la politique de mot de passe. Pour un compte MFA, l'écran de connexion demande le code TOTP après le défi envoyé par l'API. La configuration MFA reste gérée par les outils du personnel et n'est pas exposée dans l'application patient.
 
-L'API `/user` actuelle ne renvoie pas le rôle. Les routes patient appliquent les autorisations côté serveur et renvoient 403 pour un compte qui n'est pas patient. Noura/Bachir doivent confirmer si le rôle doit être inclus dans le profil pour afficher un message plus explicite.
+Le rôle renvoyé par `/user` sert à refuser une session non patient dans cette application. Les autorisations restent appliquées par le serveur sur chaque route.
 
 ## Sécurité
 

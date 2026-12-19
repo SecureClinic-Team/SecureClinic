@@ -7,9 +7,14 @@ import { useAuth } from '@/contexts/auth-context';
 import { ApiError } from '@/utils/errors';
 
 export default function LoginScreen() {
-  const { isRestoring, login, restoreMessage, user } = useAuth();
+  const { isRestoring, login, register, restoreMessage, user } = useAuth();
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
+  const [mfaCode, setMfaCode] = useState('');
+  const [requiresMfaCode, setRequiresMfaCode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -22,11 +27,32 @@ export default function LoginScreen() {
       setError('Saisissez une adresse e-mail valide et votre mot de passe.');
       return;
     }
+    if (isRegistering && name.trim().length < 2) {
+      setError('Saisissez votre nom complet.');
+      return;
+    }
+    if (isRegistering && (password.length < 12 || password !== passwordConfirmation)) {
+      setError('Le mot de passe doit contenir au moins 12 caractères et les deux saisies doivent correspondre.');
+      return;
+    }
+    if (requiresMfaCode && !/^\d{6}$/.test(mfaCode)) {
+      setError('Saisissez le code à 6 chiffres de votre application d’authentification.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      await login(cleanEmail, password);
+      if (isRegistering) {
+        await register(name.trim(), cleanEmail, password, passwordConfirmation);
+      } else {
+        await login(cleanEmail, password, requiresMfaCode ? mfaCode : undefined);
+      }
     } catch (cause) {
+      if (cause instanceof ApiError && isMfaChallenge(cause.payload)) {
+        setRequiresMfaCode(true);
+        setError('Votre compte utilise la double authentification. Saisissez le code de votre application.');
+        return;
+      }
       setError(cause instanceof ApiError ? cause.message : cause instanceof Error ? cause.message : 'Connexion impossible. Réessayez.');
     } finally {
       setIsSubmitting(false);
@@ -51,6 +77,10 @@ export default function LoginScreen() {
             <Text style={styles.formTitle}>Connexion</Text>
             {restoreMessage ? <Notice tone="info">{restoreMessage}</Notice> : null}
             {error ? <Notice>{error}</Notice> : null}
+            {isRegistering ? <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Nom complet</Text>
+              <TextInput accessibilityLabel="Nom complet" autoCapitalize="words" onChangeText={setName} placeholder="Votre nom" placeholderTextColor={colors.muted} style={styles.input} value={name} />
+            </View> : null}
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Adresse e-mail</Text>
               <TextInput
@@ -68,6 +98,10 @@ export default function LoginScreen() {
                 value={email}
               />
             </View>
+            {requiresMfaCode && !isRegistering ? <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Code d’authentification</Text>
+              <TextInput accessibilityLabel="Code d’authentification" autoComplete="one-time-code" keyboardType="number-pad" maxLength={6} onChangeText={setMfaCode} placeholder="000000" placeholderTextColor={colors.muted} style={styles.input} textContentType="oneTimeCode" value={mfaCode} />
+            </View> : null}
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Mot de passe</Text>
               <TextInput
@@ -84,7 +118,14 @@ export default function LoginScreen() {
                 value={password}
               />
             </View>
-            <PrimaryButton label="Se connecter" loading={isSubmitting} onPress={() => void submit()} />
+            {isRegistering ? <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Confirmer le mot de passe</Text>
+              <TextInput accessibilityLabel="Confirmer le mot de passe" autoCapitalize="none" onChangeText={setPasswordConfirmation} placeholder="Répétez le mot de passe" placeholderTextColor={colors.muted} secureTextEntry style={styles.input} textContentType="newPassword" value={passwordConfirmation} />
+            </View> : null}
+            <PrimaryButton label={isRegistering ? 'Créer mon compte patient' : 'Se connecter'} loading={isSubmitting} onPress={() => void submit()} />
+            <Text accessibilityRole="button" onPress={() => { setIsRegistering((value) => !value); setRequiresMfaCode(false); setError(null); }} style={styles.modeToggle}>
+              {isRegistering ? 'Déjà un compte ? Se connecter' : 'Nouveau patient ? Créer un compte'}
+            </Text>
             <Text style={styles.privacyNote}>Vos informations sont transmises de façon sécurisée.</Text>
           </Card>
           <Text style={styles.footer}>Un problème de connexion ? Contactez votre clinique.</Text>
@@ -111,5 +152,10 @@ const styles = StyleSheet.create({
   label: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   input: { minHeight: 50, borderWidth: 1, borderColor: colors.border, borderRadius: radius.field, backgroundColor: colors.surface, paddingHorizontal: 14, color: colors.ink, fontSize: 15 },
   privacyNote: { color: colors.muted, fontSize: 12, textAlign: 'center' },
+  modeToggle: { color: colors.tealDark, fontWeight: '700', fontSize: 13, textAlign: 'center', padding: 4 },
   footer: { color: colors.muted, textAlign: 'center', fontSize: 13 },
 });
+
+function isMfaChallenge(payload: unknown): boolean {
+  return typeof payload === 'object' && payload !== null && 'requires_mfa_code' in payload && payload.requires_mfa_code === true;
+}

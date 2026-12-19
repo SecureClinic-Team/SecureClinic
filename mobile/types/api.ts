@@ -2,6 +2,8 @@ export type User = {
   id: number;
   name: string;
   email: string;
+  role?: 'patient' | 'doctor' | 'secretary' | 'admin';
+  mfa_enabled?: boolean;
 };
 
 export type Doctor = {
@@ -26,6 +28,16 @@ export type PatientRecord = {
   doctor_id: number | null;
   doctor: string | null;
   created_at: string | null;
+};
+
+export type Prescription = {
+  id: number;
+  doctor: string;
+  issued_at: string;
+  medication: string;
+  instructions: string;
+  pdf_size: number;
+  pdf_sha256: string;
 };
 
 export type ApiCollection<T> = {

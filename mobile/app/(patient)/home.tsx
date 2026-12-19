@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import type { Href } from 'expo-router';
 import { Card, InlineButton, LoadingState, Notice, PageHeading, Screen, SectionTitle } from '@/components/ui';
 import { colors, radius } from '@/constants/theme';
 import { ScreenHeader } from '@/components/screen-header';
@@ -76,6 +77,7 @@ export default function PatientHomeScreen() {
         <View style={styles.actions}>
           <ActionCard icon="◷" title="Rendez-vous" subtitle="Consulter ou réserver" onPress={() => router.push('/(patient)/appointments')} />
           <ActionCard icon="▤" title="Dossier médical" subtitle="Vos informations de santé" onPress={() => router.push('/(patient)/records')} />
+          <ActionCard icon="Rx" title="Ordonnances" subtitle="Vos prescriptions" onPress={() => router.push('/prescriptions' as Href)} />
         </View>
 
         <Card style={styles.privacyCard}>
