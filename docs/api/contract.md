@@ -31,7 +31,7 @@
 | `GET` | `/api/doctors` | Tous authentifiés | Liste des médecins (`id`, `name`, `specialty`) — aucun champ privé exposé (API3) |
 | `GET` | `/api/doctors/{doctor}/slots` | Tous authentifiés | Créneaux libres ISO-8601 UTC d’un médecin (09:00 et 14:30 UTC, J+2 à J+6, hors créneaux `planned`) |
 | `GET` | `/api/appointments` | `patient` | Rendez-vous du patient connecté uniquement |
-| `POST` | `/api/appointments` | `patient` | Réserve un rendez-vous : `{ "doctor_id": 2, "starts_at": "2026-12-20T09:00:00Z" }` (`201` ou `409` si déjà pris) |
+| `POST` | `/api/appointments` | `patient` | Réserve un rendez-vous : `{ "doctor_id": 2, "starts_at": "2026-12-20T09:00:00Z" }` (`201` ; `422` si l'heure n'est pas un créneau offert (09:00 ou 14:30 UTC) ; `409` si déjà pris) |
 | `DELETE` | `/api/appointments/{appointment}` | `patient` (propriétaire) | Annule un rendez-vous `planned` si `starts_at >= now + 24h` (`422` sinon, `404` si autre patient) |
 | `GET` | `/api/agenda` | `doctor` | Agenda du médecin connecté uniquement (ses rendez-vous) |
 | `GET` | `/api/staff/appointments` | `secretary` | Tous les rendez-vous de la clinique |
@@ -61,7 +61,7 @@
 |---|---|---|---|
 | `GET` | `/api/patients` | `doctor`, `secretary` | Médecin : **ses** patients uniquement ; Secrétaire : tous les patients (**champs administratifs seuls** `id`, `name`, `email`, `phone`, `last_visit`, aucune donnée médicale — API3) |
 | `GET` | `/api/records` | Tous authentifiés (`patient`) | Dossiers médicaux du patient connecté (déchiffrés à la volée, accès journalisé) |
-| `POST` | `/api/records` | Tous authentifiés | Crée un dossier sur le compte connecté (`title` max 150, `details` max 2000, chiffré au repos) |
+| `POST` | `/api/records` | `patient` uniquement (403 sinon) | Crée un dossier sur le compte connecté (`title` max 150, `details` max 2000, chiffré au repos) |
 | `GET` | `/api/records/{record}` | Propriétaire uniquement | Lecture d’un dossier propre (`404` si autre utilisateur + tentative journalisée `denied`) |
 | `GET` | `/api/patients/{patient}/records` | `doctor` traitant | Dossiers d’un patient suivi par ce médecin (`403` pour secrétaire, admin, patient ou autre médecin) |
 | `POST` | `/api/patients/{patient}/records` | `doctor` traitant | Ajoute une entrée chiffrée `{ "title", "details?" }` au dossier du patient suivi |

@@ -25,7 +25,6 @@ class PrescriptionResource extends JsonResource
             'medication' => $this->medication,
             'instructions' => $this->instructions,
             'pdf_size' => $this->pdf_size,
-            'pdf_sha256' => $this->pdf_sha256,
         ];
     }
 }
