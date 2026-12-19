@@ -12,7 +12,7 @@ class AuthenticationTest extends TestCase
 
     public function test_a_user_can_log_in_and_receive_a_sanctum_token(): void
     {
-        $user = User::factory()->create([
+        $user = User::factory()->patient()->create([
             'email' => 'bachir@example.test',
             'password' => 'local-test-password',
         ]);
@@ -26,6 +26,7 @@ class AuthenticationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('token_type', 'Bearer')
             ->assertJsonPath('user.id', $user->id)
+            ->assertJsonPath('user.role', 'patient')
             ->assertJsonMissingPath('user.password')
             ->assertJsonStructure(['token']);
 
@@ -37,7 +38,7 @@ class AuthenticationTest extends TestCase
 
     public function test_invalid_credentials_are_rejected(): void
     {
-        User::factory()->create([
+        User::factory()->patient()->create([
             'email' => 'bachir@example.test',
             'password' => 'local-test-password',
         ]);
@@ -50,13 +51,14 @@ class AuthenticationTest extends TestCase
 
     public function test_an_authenticated_user_can_read_their_profile(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->patient()->create();
 
         $this->actingAs($user, 'sanctum')
             ->getJson('/api/user')
             ->assertOk()
             ->assertJsonPath('id', $user->id)
-            ->assertJsonPath('email', $user->email);
+            ->assertJsonPath('email', $user->email)
+            ->assertJsonPath('role', 'patient');
     }
 
     public function test_login_requires_valid_credentials(): void
@@ -66,5 +68,41 @@ class AuthenticationTest extends TestCase
             'password' => '',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['email', 'password']);
+    }
+
+    public function test_staff_without_mfa_cannot_login(): void
+    {
+        $doctor = User::factory()->doctor()->create([
+            'email' => 'doctor@example.test',
+            'password' => 'password123',
+            'mfa_enabled' => false,
+        ]);
+
+        $response = $this->postJson('/api/login', [
+            'email' => 'doctor@example.test',
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(403)
+            ->assertJsonPath('requires_mfa_setup', true)
+            ->assertJsonPath('message', 'L\'authentification à deux facteurs doit être activée pour votre compte.');
+    }
+
+    public function test_patient_can_login_without_mfa(): void
+    {
+        $patient = User::factory()->patient()->create([
+            'email' => 'patient@example.test',
+            'password' => 'password123',
+            'mfa_enabled' => false,
+        ]);
+
+        $response = $this->postJson('/api/login', [
+            'email' => 'patient@example.test',
+            'password' => 'password123',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('user.role', 'patient')
+            ->assertJsonPath('user.mfa_enabled', false);
     }
 }

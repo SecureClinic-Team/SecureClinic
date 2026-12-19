@@ -316,3 +316,225 @@ jobs:
         with:
           args: >-
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+
+  # ---------------------------------------------------------------
+  # P4 - SCA : composer audit + npm audit + Trivy filesystem (#13)
+  # Ne jamais renommer ce job (exigé par le ruleset).
+  # ---------------------------------------------------------------
+  dependency-audit:
+    name: dependency-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Prepare report directory
+        run: mkdir -p p4-reports
+
+      - name: Setup PHP
+        if: hashFiles('backend/composer.lock') != ''
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+
+      - name: Audit backend Composer dependencies
+        if: hashFiles('backend/composer.lock') != ''
+        working-directory: backend
+        run: |
+          composer audit --locked --no-interaction --format=json > ../p4-reports/composer-audit.json || true
+          composer audit --locked --no-interaction --ignore-severity=low --ignore-severity=medium
+
+      - name: Setup Node
+        if: hashFiles('frontend/package-lock.json', 'mobile/package-lock.json') != ''
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: Audit frontend npm dependencies
+        if: hashFiles('frontend/package-lock.json') != ''
+        working-directory: frontend
+        run: |
+          npm audit --json > ../p4-reports/npm-audit-frontend.json || true
+          npm audit --audit-level=high
+
+      - name: Audit mobile npm dependencies
+        if: hashFiles('mobile/package-lock.json') != ''
+        working-directory: mobile
+        run: |
+          npm audit --json > ../p4-reports/npm-audit-mobile.json || true
+          npm audit --audit-level=high
+
+      - name: Trivy filesystem scan (JSON report)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          skip-dirs: p4-reports
+          trivyignores: .trivyignore
+          format: json
+          output: p4-reports/trivy-fs.json
+          exit-code: '0'
+
+      - name: Trivy filesystem scan (blocking gate)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          skip-dirs: p4-reports
+          trivyignores: .trivyignore
+          format: table
+          exit-code: '1'
+
+      - name: Upload dependency audit reports
+        if: always() && hashFiles('p4-reports/**') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: p4-dependency-audit-reports
+          path: p4-reports/
+
+  # ---------------------------------------------------------------
+  # P4 - Conteneurs : Hadolint sur Dockerfiles + Trivy sur images (#15)
+  # Ne jamais renommer ce job (exigé par le ruleset).
+  # ---------------------------------------------------------------
+  container-scan:
+    name: container-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Skip if no Dockerfiles yet
+        if: hashFiles('**/Dockerfile') == ''
+        run: echo "::notice::No Dockerfile found - container-scan job skipped"
+
+      - name: Prepare report directory
+        if: hashFiles('**/Dockerfile') != ''
+        run: mkdir -p p4-reports
+
+      - name: Lint Dockerfiles with Hadolint
+        if: hashFiles('**/Dockerfile') != ''
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          recursive: true
+          config: .hadolint.yaml
+          failure-threshold: warning
+          no-color: true
+          output-file: p4-reports/hadolint.txt
+
+      - name: Display Hadolint report
+        if: always() && hashFiles('p4-reports/hadolint.txt') != ''
+        run: |
+          if [ -s p4-reports/hadolint.txt ]; then
+            cat p4-reports/hadolint.txt
+          else
+            echo "Hadolint passed with no findings."
+          fi
+
+      - name: Build container images for scanning
+        if: hashFiles('backend/Dockerfile', 'frontend/Dockerfile', 'infra/postgres/Dockerfile') != ''
+        run: |
+          if [ -f backend/Dockerfile ] && [ -f backend/composer.lock ]; then
+            docker build -t secureclinic-scan-backend:ci ./backend
+          fi
+          if [ -f frontend/Dockerfile ] && [ -f frontend/package-lock.json ]; then
+            docker build -t secureclinic-scan-frontend:ci ./frontend
+          fi
+          if [ -f infra/postgres/Dockerfile ]; then
+            docker build -t secureclinic-scan-postgres:ci ./infra/postgres
+          fi
+
+      - name: Trivy image scan — backend (JSON report)
+        if: hashFiles('backend/Dockerfile') != '' && hashFiles('backend/composer.lock') != ''
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: secureclinic-scan-backend:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          format: json
+          output: p4-reports/trivy-image-backend.json
+          exit-code: '0'
+
+      - name: Trivy image scan — frontend (JSON report)
+        if: hashFiles('frontend/Dockerfile') != '' && hashFiles('frontend/package-lock.json') != ''
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: secureclinic-scan-frontend:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          format: json
+          output: p4-reports/trivy-image-frontend.json
+          exit-code: '0'
+
+      - name: Trivy image scan — postgres (JSON report)
+        if: hashFiles('infra/postgres/Dockerfile') != ''
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: secureclinic-scan-postgres:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          format: json
+          output: p4-reports/trivy-image-postgres.json
+          exit-code: '0'
+
+      - name: Trivy image scan — backend (blocking gate)
+        if: hashFiles('backend/Dockerfile') != '' && hashFiles('backend/composer.lock') != ''
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: secureclinic-scan-backend:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          format: table
+          exit-code: '1'
+
+      - name: Trivy image scan — frontend (blocking gate)
+        if: hashFiles('frontend/Dockerfile') != '' && hashFiles('frontend/package-lock.json') != ''
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: secureclinic-scan-frontend:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          format: table
+          exit-code: '1'
+
+      - name: Trivy image scan — postgres (blocking gate)
+        if: hashFiles('infra/postgres/Dockerfile') != ''
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: secureclinic-scan-postgres:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          format: table
+          exit-code: '1'
+
+      - name: Upload container scan reports
+        if: always() && hashFiles('p4-reports/**') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: p4-container-scan-reports
+          path: p4-reports/
