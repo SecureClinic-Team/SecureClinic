@@ -9,6 +9,20 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property string $password
+ * @property string $role
+ * @property int $failed_login_attempts
+ * @property \Illuminate\Support\Carbon|null $locked_until
+ * @property string|null $mfa_secret
+ * @property bool $mfa_enabled
+ * @property \Illuminate\Support\Carbon|null $email_verified_at
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ */
 class User extends Authenticatable
 {
     public const ROLE_PATIENT = 'patient';
@@ -29,6 +43,7 @@ class User extends Authenticatable
      */
     protected $attributes = [
         'role' => self::ROLE_PATIENT,
+        'mfa_enabled' => false,
     ];
 
     /**
@@ -41,7 +56,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
         'specialty',
         'phone',
     ];
@@ -160,9 +174,7 @@ class User extends Authenticatable
      */
     public function isLocked(): bool
     {
-        return $this->locked_until !== null 
-            && $this->locked_until instanceof \Illuminate\Support\Carbon 
-            && $this->locked_until->isFuture();
+        return $this->locked_until?->isFuture() ?? false;
     }
 
     /**
