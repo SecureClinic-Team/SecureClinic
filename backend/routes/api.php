@@ -20,13 +20,19 @@ Route::post('/register', [RegisterController::class, 'register'])->middleware('t
 Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:5,1');
 Route::post('/logout', [AuthController::class, 'destroy'])->middleware(['auth:sanctum', 'throttle:10,1']);
 
+// Activation du MFA : accessible avec un jeton complet OU avec le jeton limité
+// remis au personnel dont le MFA n'est pas encore activé (voir AuthController).
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
+    Route::post('/mfa/setup', [MfaController::class, 'setup']);
+    Route::post('/mfa/enable', [MfaController::class, 'enable'])->middleware('throttle:10,1');
+});
+
+// Tout le reste exige un jeton complet : le jeton limité y est refusé (403).
+Route::middleware(['auth:sanctum', 'throttle:60,1', 'full.token'])->group(function (): void {
     Route::get('/user', [AuthController::class, 'show']);
-    
+
     // MFA
     Route::get('/mfa/status', [MfaController::class, 'status']);
-    Route::post('/mfa/setup', [MfaController::class, 'setup']);
-    Route::post('/mfa/enable', [MfaController::class, 'enable']);
     Route::post('/mfa/disable', [MfaController::class, 'disable']);
 
     // Médecins et créneaux disponibles
