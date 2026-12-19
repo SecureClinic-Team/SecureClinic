@@ -1,9 +1,10 @@
-// Les ordonnances du patient connecté (lecture seule). FAUSSES données pour l'instant.
+// Les ordonnances du patient connecté (lecture seule), avec l'API de Bachir.
 //
-// Contrat proposé (à faire valider par Bachir) :
-//   GET /prescriptions            -> la liste des ordonnances du patient connecté
-//   GET /prescriptions/{id}/pdf   -> le PDF (téléchargement)
-// Le patient n'est JAMAIS envoyé par le front : le serveur le connaît par la session.
+//   GET /prescriptions -> { data: [ { id, doctor, issued_at, medication, instructions } ] }
+//   GET /prescriptions/{id}/pdf -> le PDF (téléchargement)
+// Le patient n'est JAMAIS envoyé par le front : le serveur le connaît par le jeton.
+
+import { request, requestPdf } from './client.ts'
 
 export type Prescription = {
   id: number
@@ -13,23 +14,23 @@ export type Prescription = {
   instructions: string
 }
 
-const prescriptions: Prescription[] = [
-  {
-    id: 2,
-    doctor: 'Dr Amina Benali',
-    issuedAt: '2026-11-20T09:40:00.000Z',
-    medication: 'Paracétamol 1 g',
-    instructions: '1 comprimé jusqu’à 3 fois par jour, pendant 5 jours.',
-  },
-  {
-    id: 1,
-    doctor: 'Dr Karim Idrissi',
-    issuedAt: '2026-09-14T08:30:00.000Z',
-    medication: 'Vitamine D 100 000 UI',
-    instructions: '1 ampoule buvable tous les 3 mois.',
-  },
-]
+// Ce que renvoie l'API (noms en snake_case).
+type ApiPrescription = {
+  id: number
+  doctor: string
+  issued_at: string
+  medication: string
+  instructions: string
+}
+
+// Le fichier PDF d'une ordonnance (le serveur vérifie qu'elle est bien à ce patient).
+export function downloadPrescriptionPdf(id: number): Promise<Blob> {
+  return requestPdf(`/prescriptions/${id}/pdf`)
+}
 
 export async function listPrescriptions(): Promise<Prescription[]> {
-  return [...prescriptions].sort((a, b) => b.issuedAt.localeCompare(a.issuedAt))
+  const { data } = await request<{ data: ApiPrescription[] }>('/prescriptions?per_page=50')
+  return data
+    .map((p) => ({ id: p.id, doctor: p.doctor, issuedAt: p.issued_at, medication: p.medication, instructions: p.instructions }))
+    .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt))
 }

@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { register } from '../api/auth.ts'
+import { homePathOf } from '../auth/screens.ts'
+import { useAuth } from '../auth/useAuth.ts'
 import AuthLayout from '../components/AuthLayout.tsx'
 import EmailField from '../components/EmailField.tsx'
 import TextField from '../components/TextField.tsx'
@@ -11,17 +14,31 @@ const MIN_PASSWORD_LENGTH = 12
 // Ces contrôles aident l'utilisateur. L'API doit les refaire de son côté.
 export default function RegisterPage() {
   const { t } = useLang()
+  const { signIn } = useAuth()
+  const navigate = useNavigate()
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
-  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const mismatch = confirmation !== '' && confirmation !== password
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (password !== confirmation) return
-    // TODO : appeler l'API Laravel et afficher une réponse neutre
-    // (ne jamais révéler si l'adresse e-mail existe déjà).
-    setNotice(t("L'inscription n'est pas encore disponible"))
+    const form = new FormData(event.currentTarget)
+    setBusy(true)
+    setError('')
+    try {
+      const user = await register(String(form.get('name')), String(form.get('email')), password, confirmation)
+      signIn(user)
+      navigate(homePathOf(user.role))
+    } catch {
+      // Un seul message pour toutes les causes : on ne dit jamais
+      // si l'adresse e-mail existe déjà.
+      setError('Inscription impossible. Vérifiez vos informations, ou connectez-vous si vous avez déjà un compte.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -35,7 +52,7 @@ export default function RegisterPage() {
           name="password"
           autoComplete="new-password"
           minLength={MIN_PASSWORD_LENGTH}
-          hint={t('{n} caractères minimum', { n: MIN_PASSWORD_LENGTH })}
+          hint={t('{n} caractères minimum, avec majuscule, minuscule, chiffre et symbole', { n: MIN_PASSWORD_LENGTH })}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
@@ -53,10 +70,14 @@ export default function RegisterPage() {
             {t('Les deux mots de passe sont différents')}
           </p>
         )}
-        <button type="submit">{t('Créer mon compte')}</button>
-        <p className="notice" role="status">
-          {notice}
-        </p>
+        <button type="submit" disabled={busy}>
+          {t('Créer mon compte')}
+        </button>
+        {error && (
+          <p className="error" role="alert">
+            {t(error)}
+          </p>
+        )}
       </form>
       <p className="switch">
         {t('Déjà inscrit ?')} <Link to="/connexion">{t('Se connecter')}</Link>

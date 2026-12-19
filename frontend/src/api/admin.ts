@@ -1,21 +1,15 @@
-// Les données de l'administrateur : comptes, journal d'audit, indicateurs.
-// FAUSSES données pour l'instant, gardées en mémoire.
+import { request } from './client.ts'
+
+// Journal d'audit (vrai : /medical-access-logs) et indicateurs (FAUSSES données, pas encore de route).
 //
-// Contrat proposé (à faire valider par Noura) :
-//   GET   /admin/accounts            -> la liste des comptes
-//   PATCH /admin/accounts/{id}       -> { role?, active? }
-//   GET   /admin/audit               -> les événements du journal (lecture seule)
+// Contrat proposé (à faire valider par l'équipe) :
 //   GET   /admin/indicators          -> les chiffres de sécurité
 // Le serveur doit refuser tout cela à un non-administrateur.
-
-import type { Role } from '../auth/screens.ts'
-
-export type Account = { id: number; name: string; email: string; role: Role; active: boolean }
 
 export type AuditEvent = {
   id: number
   at: string // date et heure ISO
-  user: string
+  actorId: number // le journal garde le numéro de l'utilisateur, pas son nom
   action: string
   result: 'success' | 'failure'
 }
@@ -27,42 +21,30 @@ export type Indicators = {
   auditEvents24h: number
 }
 
-function startingAccounts(): Account[] {
-  return [
-    { id: 1, name: 'Yassine El Amrani', email: 'yassine@exemple.com', role: 'patient', active: true },
-    { id: 2, name: 'Dr Amina Benali', email: 'amina@exemple.com', role: 'medecin', active: true },
-    { id: 3, name: 'Nadia Fassi', email: 'nadia@exemple.com', role: 'secretaire', active: true },
-    { id: 4, name: 'Omar Tazi', email: 'omar@exemple.com', role: 'patient', active: false },
-  ]
-}
+// Le journal d'accès médical (GET /medical-access-logs, réservé à l'administrateur).
+// Il ne contient jamais le contenu médical : seulement qui a fait quoi, et si c'était permis.
+type ApiLog = { id: number; actor_id: number | null; resource_type: string; action: string; outcome: string; created_at: string }
 
-let accounts = startingAccounts()
-
-// Pour les tests : on remet les données de départ.
-export function resetFakeAccounts() {
-  accounts = startingAccounts()
-}
-
-const minutesAgo = (m: number) => new Date(Date.now() - m * 60 * 1000).toISOString()
-
-const events: AuditEvent[] = [
-  { id: 5, at: minutesAgo(5), user: 'yassine@exemple.com', action: 'Connexion', result: 'success' },
-  { id: 4, at: minutesAgo(32), user: 'inconnu@exemple.com', action: 'Connexion', result: 'failure' },
-  { id: 3, at: minutesAgo(90), user: 'amina@exemple.com', action: 'Ajout au dossier', result: 'success' },
-  { id: 2, at: minutesAgo(180), user: 'nadia@exemple.com', action: 'Annulation de rendez-vous', result: 'success' },
-  { id: 1, at: minutesAgo(400), user: 'omar@exemple.com', action: 'Accès à un dossier refusé', result: 'failure' },
-]
-
-export async function listAccounts(): Promise<Account[]> {
-  return accounts
-}
-
-export async function updateAccount(id: number, changes: Partial<Pick<Account, 'role' | 'active'>>): Promise<void> {
-  accounts = accounts.map((a) => (a.id === id ? { ...a, ...changes } : a))
+const ACTIONS: Record<string, string> = {
+  'patient_record:list': 'Consultation de son dossier',
+  'patient_record:list_patient_records': "Consultation d'un dossier",
+  'patient_record:create_patient_record': 'Ajout au dossier',
+  'prescription:list': 'Consultation de ses ordonnances',
+  'prescription:list_issued': 'Consultation des ordonnances émises',
+  'prescription:list_patient_prescriptions': "Consultation des ordonnances d'un patient",
+  'prescription:create': "Création d'une ordonnance",
+  'prescription:download_pdf': "Téléchargement d'une ordonnance",
 }
 
 export async function listAuditEvents(): Promise<AuditEvent[]> {
-  return events
+  const reply = await request<{ data: ApiLog[] }>('/medical-access-logs?per_page=50')
+  return reply.data.map((log) => ({
+    id: log.id,
+    at: log.created_at,
+    actorId: log.actor_id ?? 0,
+    action: ACTIONS[`${log.resource_type}:${log.action}`] ?? 'Accès à un dossier',
+    result: log.outcome === 'allowed' ? 'success' : 'failure',
+  }))
 }
 
 export async function getIndicators(): Promise<Indicators> {

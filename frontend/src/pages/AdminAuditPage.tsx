@@ -35,7 +35,7 @@ export default function AdminAuditPage() {
             columns={['Date', 'Utilisateur', 'Action', 'Résultat']}
             rows={shown.map((e) => [
               formatDateTime(e.at),
-              e.user,
+              t('Utilisateur n° {id}', { id: String(e.actorId) }),
               t(e.action),
               <Status key="result" label={e.result === 'success' ? 'Réussi' : 'Échec'} />,
             ])}

@@ -1,11 +1,27 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { MedicalRecord } from '../api/records.ts'
 import RecordList from '../components/RecordList.tsx'
 import PatientRecordPage from './PatientRecordPage.tsx'
 
-afterEach(cleanup)
+// Un faux serveur qui répond comme GET /api/records de Bachir (ordre quelconque).
+beforeEach(() => {
+  vi.stubGlobal('fetch', async () =>
+    Response.json({
+      data: [
+        { id: 2, title: 'Bilan sanguin', details: 'Résultats normaux.', doctor: 'Dr Amina Benali', created_at: '2026-09-14T08:15:00Z' },
+        { id: 3, title: 'Vaccination antigrippale', details: null, doctor: null, created_at: '2026-11-20T09:30:00Z' },
+        { id: 1, title: 'Consultation de médecine générale', details: 'Tension normale.', doctor: 'Dr Amina Benali', created_at: '2026-06-02T10:00:00Z' },
+      ],
+    }),
+  )
+})
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 test('le dossier affiche ses entrées, la plus récente en premier', async () => {
   render(<PatientRecordPage />)

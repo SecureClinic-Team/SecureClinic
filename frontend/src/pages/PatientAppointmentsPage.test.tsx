@@ -1,13 +1,67 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test } from 'vitest'
-import { resetFakeAppointments } from '../api/appointments.ts'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import PatientAppointmentsPage from './PatientAppointmentsPage.tsx'
 
-beforeEach(resetFakeAppointments)
-afterEach(cleanup)
+// Un faux serveur : il répond comme l'API de Bachir, avec des données en mémoire.
+const HOUR = 60 * 60 * 1000
+const doctors = [
+  { id: 1, name: 'Dr Amina Benali', specialty: 'Médecine générale' },
+  { id: 2, name: 'Dr Karim Idrissi', specialty: 'Cardiologie' },
+  { id: 3, name: 'Dr Salma Haddad', specialty: 'Dermatologie' },
+]
+
+type FakeAppointment = { id: number; doctor: string; specialty: string; starts_at: string; status: string }
+
+function startingAppointments(): FakeAppointment[] {
+  const at = (offset: number) => new Date(Date.now() + offset).toISOString()
+  const row = (id: number, d: number, offset: number, status = 'planned') => ({
+    id, doctor: doctors[d].name, specialty: doctors[d].specialty, starts_at: at(offset), status,
+  })
+  return [row(1, 0, 3 * 24 * HOUR), row(2, 1, 5 * HOUR), row(3, 1, -10 * 24 * HOUR), row(4, 2, 7 * 24 * HOUR, 'cancelled')]
+}
+
+function stubServer() {
+  let appointments = startingAppointments()
+  vi.stubGlobal('fetch', async (url: string, options: RequestInit = {}) => {
+    const method = options.method ?? 'GET'
+    const path = url.split('?')[0]
+    if (path.endsWith('/slots')) {
+      const slots: string[] = []
+      for (let day = 2; day <= 6; day++) {
+        for (const [hour, minute] of [[9, 0], [14, 30]]) {
+          const date = new Date()
+          date.setDate(date.getDate() + day)
+          date.setHours(hour, minute, 0, 0)
+          slots.push(date.toISOString())
+        }
+      }
+      return Response.json({ data: slots })
+    }
+    if (path === '/api/doctors') return Response.json({ data: doctors })
+    if (path === '/api/appointments' && method === 'POST') {
+      const body = JSON.parse(options.body as string)
+      const doctor = doctors.find((d) => d.id === body.doctor_id)!
+      appointments = [...appointments, { id: 99, doctor: doctor.name, specialty: doctor.specialty, starts_at: body.starts_at, status: 'planned' }]
+      return Response.json({ data: {} }, { status: 201 })
+    }
+    if (path === '/api/appointments') return Response.json({ data: appointments })
+    if (method === 'DELETE') {
+      const id = Number(path.split('/').pop())
+      appointments = appointments.map((a) => (a.id === id ? { ...a, status: 'cancelled' } : a))
+      return Response.json({ data: {} })
+    }
+    return new Response('', { status: 404 })
+  })
+}
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 beforeEach(() => {
+  stubServer()
   render(<PatientAppointmentsPage />)
 })
 

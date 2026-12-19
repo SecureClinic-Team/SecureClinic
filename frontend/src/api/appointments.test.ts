@@ -1,15 +1,13 @@
-import { beforeEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import {
   bookAppointment,
   canCancel,
   cancelAppointment,
   listAppointments,
-  listSlots,
-  resetFakeAppointments,
   type Appointment,
 } from './appointments.ts'
 
-beforeEach(resetFakeAppointments)
+afterEach(() => vi.unstubAllGlobals())
 
 const HOUR = 60 * 60 * 1000
 
@@ -31,17 +29,40 @@ test('on ne peut pas annuler un rendez-vous passé ou déjà annulé', () => {
   expect(canCancel(appointmentIn(72, 'cancelled'))).toBe(false)
 })
 
-test('annuler un rendez-vous dans moins de 24 h est refusé', async () => {
-  const soon = (await listAppointments()).find((a) => !canCancel(a) && a.status === 'planned' && new Date(a.startsAt) > new Date())
-  await expect(cancelAppointment(soon!.id)).rejects.toThrow()
+test("la liste de l'API est convertie et triée par date", async () => {
+  vi.stubGlobal('fetch', async () =>
+    Response.json({
+      data: [
+        { id: 2, doctor_id: 9, doctor: 'Dr B', specialty: 'Cardiologie', starts_at: '2026-12-22T09:00:00Z', status: 'planned' },
+        { id: 1, doctor_id: 9, doctor: 'Dr B', specialty: 'Cardiologie', starts_at: '2026-12-20T09:00:00Z', status: 'cancelled' },
+      ],
+    }),
+  )
+  const list = await listAppointments()
+  expect(list.map((a) => a.id)).toEqual([1, 2])
+  expect(list[0]).toEqual({ id: 1, doctor: 'Dr B', specialty: 'Cardiologie', startsAt: '2026-12-20T09:00:00Z', status: 'cancelled' })
 })
 
-test('réserver un créneau le retire des créneaux libres', async () => {
-  const [first] = await listSlots(1)
-  await bookAppointment(1, first)
-  expect(await listSlots(1)).not.toContain(first)
+test("réserver envoie seulement le médecin et l'heure, jamais le patient", async () => {
+  const fetchMock = vi.fn(async () => Response.json({ data: {} }, { status: 201 }))
+  vi.stubGlobal('fetch', fetchMock)
+  await bookAppointment(3, '2026-12-20T09:00:00Z')
+  const [url, options] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+  expect(url).toBe('/api/appointments')
+  expect(options.method).toBe('POST')
+  expect(JSON.parse(options.body as string)).toEqual({ doctor_id: 3, starts_at: '2026-12-20T09:00:00Z' })
 })
 
-test("on ne peut pas réserver un créneau qui n'est pas proposé", async () => {
-  await expect(bookAppointment(1, '2020-01-01T09:00:00.000Z')).rejects.toThrow()
+test('annuler appelle DELETE sur ce rendez-vous', async () => {
+  const fetchMock = vi.fn(async () => Response.json({ data: {} }))
+  vi.stubGlobal('fetch', fetchMock)
+  await cancelAppointment(7)
+  const [url, options] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+  expect(url).toBe('/api/appointments/7')
+  expect(options.method).toBe('DELETE')
+})
+
+test("un refus du serveur (ex. 422) donne l'erreur générique", async () => {
+  vi.stubGlobal('fetch', async () => Response.json({ message: 'détail serveur' }, { status: 422 }))
+  await expect(cancelAppointment(7)).rejects.toThrow('Une erreur est survenue. Réessayez plus tard.')
 })

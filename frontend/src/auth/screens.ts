@@ -1,6 +1,6 @@
 // Les rôles et les écrans de l'application, dans un seul tableau.
 // Le menu et les routes sont construits à partir de ce tableau.
-// TODO : aligner les noms de rôles avec ceux de l'API (Noura).
+// Les noms de rôles de l'API (doctor, secretary) sont convertis dans api/auth.ts.
 
 export type Role = 'patient' | 'medecin' | 'secretaire' | 'admin'
 

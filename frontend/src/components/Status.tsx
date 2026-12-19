@@ -10,6 +10,7 @@ const TONES: Record<string, 'info' | 'good' | 'bad' | 'neutral'> = {
   Échec: 'bad',
   Actif: 'good',
   Désactivé: 'neutral',
+  Verrouillé: 'bad',
 }
 
 export default function Status({ label }: { label: string }) {
