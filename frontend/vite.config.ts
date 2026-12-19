@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     // En local, /api est envoyé au serveur Laravel (php artisan serve).
     // Le navigateur ne voit qu'une seule origine : pas de souci de CORS.
-    proxy: { '/api': 'http://127.0.0.1:8000' },
+    // Pour viser un autre port : API_URL=http://127.0.0.1:8001 npm run dev
+    proxy: { '/api': process.env.API_URL ?? 'http://127.0.0.1:8000' },
   },
 })

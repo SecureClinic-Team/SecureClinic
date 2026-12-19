@@ -73,8 +73,9 @@ export default function BookingCalendar({ slots, value, onChange }: Props) {
         </div>
 
         <div className="cal-grid">
-          {weekdays.map((name) => (
-            <span key={name} className="cal-weekday" aria-hidden="true">
+          {weekdays.map((name, index) => (
+            // La clé est la position : en français « M » revient deux fois (mardi, mercredi).
+            <span key={index} className="cal-weekday" aria-hidden="true">
               {name}
             </span>
           ))}
