@@ -26,6 +26,6 @@ Présenter le plan et l’estimation Azure avant toute application. Si l’état
 
 ## GitHub Actions et OIDC
 
-L’étape de déploiement utilisera une identité Azure dédiée et la [fédération GitHub OIDC](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect). Restreindre le sujet de fédération à `repo:SecureClinic-Team/SecureClinic:environment:staging` et l’environnement GitHub à `main`. Donner à l’identité les seules permissions requises sur la cible de staging. Pour cette étape, GitHub utilisera l’identifiant client, le tenant, l’abonnement et un jeton OIDC de courte durée. La clé SSH privée et les secrets d’application restent hors de Terraform et du dépôt.
+L’étape de déploiement utilisera une identité Azure dédiée et la [fédération GitHub OIDC](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect). Restreindre le sujet de fédération à `repo:SecureClinic-Team@349056225/SecureClinic@1418109281:environment:staging` et l’environnement GitHub à `main`. Donner à l’identité les seules permissions requises sur la cible de staging. Pour cette étape, GitHub utilisera l’identifiant client, le tenant, l’abonnement et un jeton OIDC de courte durée. La clé SSH privée et les secrets d’application restent hors de Terraform et du dépôt.
 
 Le job de déploiement dépendra des contrôles P10 sur le même commit et vérifiera ensuite le web et l’API en HTTPS. Préparer l’identité fédérée et les variables GitHub après validation de l’infrastructure.
