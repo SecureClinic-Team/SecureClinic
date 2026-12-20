@@ -108,6 +108,10 @@ resource "azurerm_linux_virtual_machine" "staging" {
   custom_data                     = filebase64("${path.module}/cloud-init.yaml")
   tags                            = local.tags
 
+  identity {
+    type = "SystemAssigned"
+  }
+
   admin_ssh_key {
     username   = local.admin_username
     public_key = trimspace(var.admin_ssh_public_key)

@@ -1,0 +1,16 @@
+services:
+  nginx:
+    build: !reset null
+    image: ${STAGING_NGINX_IMAGE:?Set STAGING_NGINX_IMAGE}
+  backend:
+    build: !reset null
+    image: ${STAGING_BACKEND_IMAGE:?Set STAGING_BACKEND_IMAGE}
+  migrate:
+    build: !reset null
+    image: ${STAGING_BACKEND_IMAGE:?Set STAGING_BACKEND_IMAGE}
+  postgres:
+    build: !reset null
+    image: ${STAGING_POSTGRES_IMAGE:?Set STAGING_POSTGRES_IMAGE}
+  nginx-metrics-exporter:
+    build: !reset null
+    image: ${STAGING_EXPORTER_IMAGE:?Set STAGING_EXPORTER_IMAGE}

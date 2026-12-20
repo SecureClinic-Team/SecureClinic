@@ -3,19 +3,32 @@
 import json
 import os
 import time
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 # Steps with skip conditions must run before a green job can authorize staging.
+MOBILE_INCLUDED = (Path(__file__).resolve().parents[2] / "mobile/package.json").is_file()
 REQUIRED = {
     "ci.yml": {
         "backend-tests": ("Run tests",),
         "frontend-build": ("Lint", "Tests", "Build"),
-        "mobile-check": (),
+        "mobile-check": ("Lint", "Tests") if MOBILE_INCLUDED else (),
         "gitleaks": ("Scan for secrets",),
         "dast-zap": ("ZAP baseline scan",),
         "larastan": ("Run Larastan",),
         "sonarqube": ("Run SonarQube analysis",),
+        "dependency-audit": (
+            "Audit backend Composer dependencies",
+            "Audit frontend npm dependencies",
+            "Trivy filesystem scan (blocking gate)",
+        ) + (("Audit mobile npm dependencies",) if MOBILE_INCLUDED else ()),
+        "container-scan": (
+            "Lint Dockerfiles with Hadolint",
+            "Trivy image scan — backend (blocking gate)",
+            "Trivy image scan — frontend (blocking gate)",
+            "Trivy image scan — postgres (blocking gate)",
+        ),
     },
     "compose-check.yml": {
         "compose-check": ("Validate Compose and TLS configuration", "Start and verify the stack"),
