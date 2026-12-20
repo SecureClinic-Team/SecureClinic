@@ -240,7 +240,7 @@ jobs:
 
       - name: Upload ZAP report
         if: always() && hashFiles('compose.yaml', 'docker-compose.yml', 'compose.yml', 'docker-compose.yaml') != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zap-report
           path: zap-out/zap-report.*
@@ -396,7 +396,7 @@ jobs:
 
       - name: Upload dependency audit reports
         if: always() && hashFiles('p4-reports/**') != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: p4-dependency-audit-reports
           path: p4-reports/
@@ -535,7 +535,7 @@ jobs:
 
       - name: Upload container scan reports
         if: always() && hashFiles('p4-reports/**') != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: p4-container-scan-reports
           path: p4-reports/
@@ -598,7 +598,7 @@ jobs:
 
       - name: Upload AI summary
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ai-security-summary
           path: ai-output/security-summary.md
