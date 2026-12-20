@@ -443,6 +443,28 @@ button.small:hover {
 }
 
 /* Plusieurs petits boutons dans une cellule de tableau */
+.qr-code {
+  display: block;
+  width: 192px;
+  height: 192px;
+  border-radius: 8px;
+}
+
+/* Téléphone (écran tactile) : le lien. Ordinateur (souris) : le QR code à scanner. */
+.qr-box {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qr-box {
+    display: block;
+  }
+
+  .open-link {
+    display: none;
+  }
+}
+
 .row-actions {
   display: flex;
   flex-wrap: wrap;

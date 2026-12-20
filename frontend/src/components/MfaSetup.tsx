@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { enableMfa, startMfaSetup, type MfaSetup as Setup } from '../api/auth.ts'
 import { useLang } from '../i18n/useLang.ts'
 import Message from './Message.tsx'
+import QrCode from './QrCode.tsx'
 import TextField from './TextField.tsx'
 
 // Un lien otpauth:// ouvre l'application d'authentification du téléphone.
@@ -60,9 +61,16 @@ export default function MfaSetup({ onDone }: { onDone: () => void }) {
           </p>
           <p className="hint">{t("Dans l'application, choisissez « Saisir une clé de configuration ». Elle affiche ensuite un code à 6 chiffres qui change toutes les 30 secondes : tapez-le ci-dessous.")}</p>
           {isOtpAuth(setup.qrCodeUrl) && (
-            <p>
-              <a href={setup.qrCodeUrl}>{t('Ouvrir dans mon application (téléphone)')}</a>
-            </p>
+            <>
+              {/* Sur ordinateur : un QR code à scanner. Sur téléphone : le lien (voir index.css). */}
+              <div className="qr-box">
+                <p className="hint">{t("Ou scannez ce QR code avec l'application de votre téléphone :")}</p>
+                <QrCode text={setup.qrCodeUrl} label={t("QR code de configuration de l'authentification")} />
+              </div>
+              <p className="open-link">
+                <a href={setup.qrCodeUrl}>{t('Ouvrir dans mon application (téléphone)')}</a>
+              </p>
+            </>
           )}
           <TextField
             label="Code à 6 chiffres"

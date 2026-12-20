@@ -137,6 +137,16 @@ test("le lien « otpauth » n'est montré que s'il commence bien par otpauth://"
   expect(link.getAttribute('href')?.startsWith('otpauth://')).toBe(true)
 })
 
+test("l'écran d'activation dessine un QR code de la clé, sans l'envoyer ailleurs", async () => {
+  renderAt('/connexion')
+  fillLogin('secretaire@exemple.com', 'bon')
+  fireEvent.click(await screen.findByRole('button', { name: 'Afficher ma clé secrète' }))
+  const qr = await screen.findByRole('img', { name: /QR code/ })
+  expect(qr.querySelector('path')?.getAttribute('d')?.length).toBeGreaterThan(100)
+  // Aucun appel réseau en plus de la connexion et de /mfa/setup
+  expect(calls.map((c) => c.url).filter((u) => !u.startsWith('/api/'))).toEqual([])
+})
+
 test("mauvais identifiants : un message unique, qui ne dit pas quel champ est faux", async () => {
   renderAt('/connexion')
   fillLogin('inconnu@exemple.com', 'mauvais')
