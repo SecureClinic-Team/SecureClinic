@@ -1,0 +1,125 @@
+name: Azure Staging Delivery
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [P10 Staging Rehearsal]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: secureclinic-azure-staging
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       vars.STAGING_AUTO_DEPLOY == 'true' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    environment: staging
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      STAGING_HOST: ${{ vars.STAGING_HOST }}
+      STAGING_REGISTRY: ${{ vars.AZURE_REGISTRY_LOGIN_SERVER }}
+      STAGING_TENANT: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_VM_ID: ${{ vars.AZURE_VM_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+
+      - name: Validate deployment configuration
+        shell: bash
+        run: |
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$STAGING_HOST" =~ ^[a-z0-9-]+\.northcentralus\.cloudapp\.azure\.com$ ]]
+          [[ "$STAGING_REGISTRY" =~ ^[a-z0-9]+\.azurecr\.io$ ]]
+          [[ "$STAGING_TENANT" =~ ^[a-f0-9-]{36}$ ]]
+          [[ "$AZURE_VM_ID" =~ ^/subscriptions/[a-f0-9-]+/resourceGroups/rg-secureclinic-staging/providers/Microsoft\.Compute/virtualMachines/vm-secureclinic-staging$ ]]
+          test "$RELEASE_SHA" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+
+      - name: Require all application checks for this main revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: GITHUB_SHA="$RELEASE_SHA" python3 infra/ci/verify-staging-checks.py
+
+      - name: Sign in to Azure through OIDC
+        uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        env:
+          AZURE_CORE_OUTPUT: none
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push images
+        id: images
+        shell: bash
+        run: |
+          export DOCKER_CONFIG
+          DOCKER_CONFIG=$(mktemp -d)
+          trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
+          metadata="$DOCKER_CONFIG/build.json"
+          az acr login --name "${STAGING_REGISTRY%%.*}" --only-show-errors
+
+          build() {
+            local component=$1 context=$2 image digest
+            image="$STAGING_REGISTRY/secureclinic-$component"
+            docker buildx build --platform linux/amd64 --push \
+              --tag "$image:$RELEASE_SHA" --metadata-file "$metadata" "$context"
+            digest=$(jq -er '."containerimage.digest"' "$metadata")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            printf '%s=%s@%s\n' "$component" "$image" "$digest" >> "$GITHUB_OUTPUT"
+          }
+
+          build backend ./backend
+          build nginx ./frontend
+          build postgres ./infra/postgres
+          build exporter ./monitoring/nginx-exporter
+
+      - name: Pull the immutable images on the VM
+        shell: bash
+        env:
+          STAGING_BACKEND_IMAGE: ${{ steps.images.outputs.backend }}
+          STAGING_NGINX_IMAGE: ${{ steps.images.outputs.nginx }}
+          STAGING_POSTGRES_IMAGE: ${{ steps.images.outputs.postgres }}
+          STAGING_EXPORTER_IMAGE: ${{ steps.images.outputs.exporter }}
+        run: |
+          test "$RELEASE_SHA" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          payload=$(mktemp)
+          trap 'rm -f -- "$payload"' EXIT
+          {
+            printf '#!/usr/bin/env bash\n'
+            printf 'export STAGING_SHA=%q\n' "$RELEASE_SHA"
+            for name in STAGING_HOST STAGING_REGISTRY STAGING_TENANT STAGING_BACKEND_IMAGE \
+              STAGING_NGINX_IMAGE STAGING_POSTGRES_IMAGE STAGING_EXPORTER_IMAGE; do
+              printf 'export %s=%q\n' "$name" "${!name}"
+            done
+            cat infra/ci/deploy-azure-vm.sh
+          } > "$payload"
+
+          az vm run-command invoke --ids "$AZURE_VM_ID" --command-id RunShellScript \
+            --scripts "@$payload" --only-show-errors -o json |
+            jq -er --arg marker "SECURECLINIC_DEPLOYED=$RELEASE_SHA" \
+              '.value[].message | select(split("\n") | index($marker)) | $marker'
+
+      - name: Verify the hosted web and API
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 20 "https://$STAGING_HOST/" -o /dev/null
+          curl --fail --silent --show-error --max-time 20 "https://$STAGING_HOST/api/health" |
+            jq -e '.status == "ok"'
