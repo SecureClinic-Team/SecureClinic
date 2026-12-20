@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 # Least privilege: the workflow can only read the code
 permissions:
@@ -538,3 +539,67 @@ jobs:
         with:
           name: p4-container-scan-reports
           path: p4-reports/
+
+  # Advisory AI summary: trusted main branch only, no write permissions.
+  ai-security-summary:
+    name: ai-security-summary
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [dast-zap, dependency-audit, container-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6-luna' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download ZAP findings
+        uses: actions/download-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: zap-report
+          path: ai-input/zap
+        continue-on-error: true
+
+      - name: Download dependency findings
+        uses: actions/download-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: p4-dependency-audit-reports
+          path: ai-input/dependencies
+        continue-on-error: true
+
+      - name: Download container findings
+        uses: actions/download-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: p4-container-scan-reports
+          path: ai-input/containers
+        continue-on-error: true
+
+      - name: Generate AI summary
+        id: ai-summary
+        if: env.OPENAI_API_KEY != ''
+        continue-on-error: true
+        run: python3 infra/ci/summarize-security-reports.py ai-input
+
+      - name: Explain skipped AI summary
+        if: env.OPENAI_API_KEY == ''
+        run: |
+          mkdir -p ai-output
+          cat > ai-output/security-summary.md <<'EOF'
+          # AI security summary unavailable
+
+          Configure the `OPENAI_API_KEY` GitHub Actions secret to enable this advisory step.
+          Core security scans remain independent of this optional summary.
+          EOF
+
+      - name: Upload AI summary
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ai-security-summary
+          path: ai-output/security-summary.md
+          if-no-files-found: warn

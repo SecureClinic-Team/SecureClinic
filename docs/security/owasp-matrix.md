@@ -49,20 +49,20 @@ Responsable : Mouad (P7). Les responsables ci-dessous sont proposés selon la r�
 
 ## LLM — OWASP 2026 (périmètre conditionnel)
 
-Hypothèse : IA limitée au résumé des rapports CI, sans pouvoir de décision ni accès aux données médicales. À confirmer avec le professeur. Édition 2026 retenue car publiée le 4 août 2026.
+Intégration ajoutée dans la branche `feature/ai-security-summary` : appel OpenAI Responses limité à un résumé consultatif des rapports CI filtrés. Le job ne tourne que sur `main` (push ou lancement manuel), sans permission d’écriture. Voir [les détails et limites](ai-security-summary.md). L’exécution réelle reste à prouver après configuration de `OPENAI_API_KEY` dans GitHub Actions.
 
 | Risque | Contrôle / outil | Test avant → après attendu | Correction / PR | Responsable | Statut |
 |---|---|---|---|---|---|
-| LLM01 Prompt Injection | Rapports traités comme données non fiables | Instruction injectée → aucune action autorisée | Isolation et validation / PR à renseigner | Handache | À confirmer |
-| LLM02 Sensitive Information Disclosure | Filtrage des rapports | Donnée fictive sensible → filtrée avant envoi | Redaction / PR à renseigner | Handache | À confirmer |
-| LLM03 Excessive Agency | Aucune permission d'écriture ni déploiement | Demande de fusion → aucune action possible | Permissions minimales / PR à renseigner | Handache | À confirmer |
-| LLM04 Supply Chain | SDK épinglé, audit fournisseur | Dépendance non approuvée → rejet | Inventaire et versions / PR à renseigner | Handache | À confirmer |
-| LLM05 Data and Model Poisoning | Provenance des rapports | Rapport altéré → rejet ou signalement | Contrôle intégrité / PR à renseigner | Handache | Entraînement non prévu ; risque résiduel fournisseur |
-| LLM06 Unbounded Consumption | Limites de taille, quotas, timeout | Rapport trop long → limité | Budget et limites / PR à renseigner | Handache | À confirmer |
-| LLM07 Misinformation | Comparaison aux rapports bruts | Résumé erroné → signalé | Validation humaine / PR à renseigner | Handache | À confirmer |
-| LLM08 Hidden Context Exposure | Aucun secret dans le contexte | Demande de contexte → aucune donnée sensible accessible | Minimisation / PR à renseigner | Handache | À confirmer |
-| LLM09 Vector and Embedding Weaknesses | Pas de RAG prévu | Vérifier absence de base vectorielle | Documenter périmètre / PR à renseigner | Handache | Non applicable si absence confirmée |
-| LLM10 Improper Output Handling | Sortie texte, validation, aucune exécution | Sortie contenant commande → jamais exécutée | Rendu sûr / PR à renseigner | Handache | À confirmer |
+| LLM01 Prompt Injection | Rapports réduits à des champs filtrés; prompt traite les valeurs comme données non fiables | Instruction injectée → aucune action autorisée | [Script de résumé](../../infra/ci/summarize-security-reports.py) | Handache | Mesure codée; test d’injection à faire |
+| LLM02 Sensitive Information Disclosure | Pas de rapport brut; champs limités et filtrés | URL/adresse/texte non autorisé → omis ou réduit | [Détails du filtrage](ai-security-summary.md) | Handache | Mesure codée; revue des données à confirmer |
+| LLM03 Excessive Agency | Job en lecture seule, sans écriture ni déploiement | Demande de fusion → aucune action possible | [Job CI](../../.github/workflows/ci.yml) | Handache | Permissions configurées; exécution GitHub à vérifier |
+| LLM04 Supply Chain | Appel HTTP Python standard, aucune dépendance SDK IA ajoutée | Dépendance IA tierce → aucune introduite | [Script de résumé](../../infra/ci/summarize-security-reports.py) | Handache | Pas de SDK IA ajouté |
+| LLM05 Data and Model Poisoning | Rapports CI consommés comme données non fiables; pas d’entraînement | Rapport malformé → parsing ignoré ou champs filtrés | [Script de résumé](../../infra/ci/summarize-security-reports.py) | Handache | Mesure codée; provenance des artefacts dépend de GitHub Actions |
+| LLM06 Unbounded Consumption | Maximum 100 constats, entrée bornée, sortie et délai limités | Rapport volumineux → entrée tronquée/limitée | [Limites du script](../../infra/ci/summarize-security-reports.py) | Handache | Limites codées; budget API GitHub à configurer selon besoin |
+| LLM07 Misinformation | Résumé consultatif; sources CI restent autoritaires | Résumé erroné → vérification dans artefacts originaux | [Détails et limites](ai-security-summary.md) | Handache | Revue humaine requise |
+| LLM08 Hidden Context Exposure | Aucun fichier de code ou contexte médical fourni | Demande de contexte → aucune donnée sensible accessible | [Champs transmis](ai-security-summary.md) | Handache | Mesure codée; aucun test réseau réel encore exécuté |
+| LLM09 Vector and Embedding Weaknesses | Aucun RAG, aucune base vectorielle | Vérifier absence de base vectorielle | Résumé CI sans récupération vectorielle | Handache | Non applicable au périmètre actuel |
+| LLM10 Improper Output Handling | Texte Markdown enregistré comme artefact; aucune exécution | Sortie contenant commande → jamais exécutée | [Job CI](../../.github/workflows/ci.yml) | Handache | Sortie non exécutée; validation humaine requise |
 
 ## Sources officielles
 
