@@ -2,20 +2,10 @@ import { useState } from 'react'
 import { GENERIC_ERROR } from '../api/client.ts'
 import { downloadPrescriptionPdf, listPrescriptions } from '../api/prescriptions.ts'
 import Message from '../components/Message.tsx'
+import saveFile from '../components/saveFile.ts'
 import Table from '../components/Table.tsx'
 import useLoad from '../components/useLoad.ts'
 import { useLang } from '../i18n/useLang.ts'
-
-// Enregistre le fichier reçu : un lien temporaire, supprimé juste après.
-// Le nom ne contient aucune donnée personnelle.
-function saveFile(file: Blob, name: string) {
-  const url = URL.createObjectURL(file)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  link.click()
-  URL.revokeObjectURL(url)
-}
 
 // L'écran « Mes ordonnances » du patient : lecture et téléchargement, sans modification.
 export default function PatientPrescriptionsPage() {

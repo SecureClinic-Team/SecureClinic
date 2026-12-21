@@ -1,15 +1,54 @@
 import { useState, type FormEvent } from 'react'
+import { disableMfa } from '../api/auth.ts'
 import { ApiError, GENERIC_ERROR } from '../api/client.ts'
 import { MIN_PASSWORD_LENGTH, changePassword, getProfile, isStrongPassword } from '../api/profile.ts'
+import { useAuth } from '../auth/useAuth.ts'
 import Message from '../components/Message.tsx'
+import MfaSetup from '../components/MfaSetup.tsx'
 import TextField from '../components/TextField.tsx'
 import useLoad from '../components/useLoad.ts'
 import { useLang } from '../i18n/useLang.ts'
 
 // L'écran « Mon profil », le même pour tous les rôles : ses informations et le changement de mot de passe.
+// Le MFA facultatif du patient : l'activer, ou le désactiver avec un code valide.
+// Le personnel ne le voit pas : son MFA est obligatoire, le serveur refuse de le désactiver.
+function PatientMfa({ enabled, onChange }: { enabled: boolean; onChange: () => void }) {
+  const { t } = useLang()
+  const [error, setError] = useState('')
+
+  async function handleDisable(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const code = String(new FormData(event.currentTarget).get('code'))
+    try {
+      await disableMfa(code)
+      setError('')
+      onChange()
+    } catch {
+      setError('Code incorrect. Vérifiez le code affiché par votre application.')
+    }
+  }
+
+  return (
+    <section className="card" aria-labelledby="patient-mfa-title">
+      <h2 id="patient-mfa-title">{t('Double authentification')}</h2>
+      {enabled ? (
+        <form onSubmit={handleDisable}>
+          {error && <Message kind="error">{error}</Message>}
+          <p>{t('Pour la désactiver, saisissez le code affiché par votre application.')}</p>
+          <TextField label="Code à 6 chiffres" type="text" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} />
+          <button type="submit">{t('Désactiver')}</button>
+        </form>
+      ) : (
+        <MfaSetup optional onDone={onChange} />
+      )}
+    </section>
+  )
+}
+
 export default function ProfilePage() {
   const { t } = useLang()
-  const { data: profile, error: loadError } = useLoad(getProfile)
+  const { user } = useAuth()
+  const { data: profile, error: loadError, reload } = useLoad(getProfile)
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -66,10 +105,12 @@ export default function ProfilePage() {
         </section>
       )}
 
+      {profile && user?.role === 'patient' && <PatientMfa enabled={profile.mfaEnabled} onChange={reload} />}
+
       <section className="card" aria-labelledby="password-title">
         <h2 id="password-title">{t('Changer mon mot de passe')}</h2>
         {error && <Message kind="error">{error}</Message>}
-        {notice && <Message kind="empty">{notice}</Message>}
+        {notice && <Message kind="success">{notice}</Message>}
         <form onSubmit={handleSubmit}>
           <TextField
             label="Mot de passe actuel"

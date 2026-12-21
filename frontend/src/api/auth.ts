@@ -65,9 +65,14 @@ export async function startMfaSetup(): Promise<MfaSetup> {
   return { secret: reply.secret, qrCodeUrl: reply.qr_code_url }
 }
 
-// Deuxième étape : le code à 6 chiffres. Le serveur supprime alors le jeton limité,
-// donc on l'oublie ici aussi : il faut se reconnecter avec le code.
+// Deuxième étape : le code à 6 chiffres. Pour le personnel (jeton limité), le serveur supprime
+// le jeton : on l'oublie aussi et il faut se reconnecter. Un patient déjà connecté reste connecté.
 export async function enableMfa(code: string): Promise<void> {
-  await request('/mfa/enable', { method: 'POST', body: JSON.stringify({ code }) })
-  setToken(null)
+  const reply = await request<{ relogin_required?: boolean }>('/mfa/enable', { method: 'POST', body: JSON.stringify({ code }) })
+  if (reply.relogin_required !== false) setToken(null)
+}
+
+// Un patient peut désactiver son MFA facultatif, avec un code valide. Le serveur le refuse au personnel.
+export async function disableMfa(code: string): Promise<void> {
+  await request('/mfa/disable', { method: 'POST', body: JSON.stringify({ code }) })
 }

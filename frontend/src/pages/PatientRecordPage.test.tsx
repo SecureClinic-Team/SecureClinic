@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { MedicalRecord } from '../api/records.ts'
 import RecordList from '../components/RecordList.tsx'
@@ -40,11 +40,23 @@ test('une entrée sans détail affiche « Aucun détail. »', async () => {
   expect(screen.getByText('Aucun détail.')).toBeTruthy()
 })
 
-test("l'écran ne propose aucun champ ni bouton pour modifier le dossier", async () => {
+test("le patient ajoute sa propre entrée : titre et détails partent vers POST /records", async () => {
+  const sent: { url: string; body: string }[] = []
+  vi.stubGlobal('fetch', async (url: string, options: RequestInit = {}) => {
+    if (options.method === 'POST') {
+      sent.push({ url, body: String(options.body) })
+      return Response.json({ data: {} }, { status: 201 })
+    }
+    return Response.json({ data: [] })
+  })
   render(<PatientRecordPage />)
-  await screen.findByText('Bilan sanguin')
-  expect(document.querySelector('input, textarea, select')).toBeNull()
-  expect(screen.queryAllByRole('button')).toHaveLength(0)
+  await screen.findByRole('status')
+  fireEvent.change(screen.getByLabelText('Titre'), { target: { value: ' Allergie ' } })
+  fireEvent.change(screen.getByLabelText('Détails'), { target: { value: 'Pénicilline.' } })
+  fireEvent.submit(screen.getByRole('button', { name: 'Ajouter à mon dossier' }).closest('form')!)
+  await waitFor(() => expect(sent).toHaveLength(1))
+  expect(sent[0].url).toBe('/api/records')
+  expect(JSON.parse(sent[0].body)).toEqual({ title: 'Allergie', details: 'Pénicilline.' })
 })
 
 test('un dossier vide affiche le message prévu', () => {

@@ -4,6 +4,8 @@
 //   POST  /admin/users/{id}/unlock    -> débloquer un compte verrouillé
 //   POST  /admin/users/{id}/force-mfa -> remettre le MFA à zéro (personnel seulement)
 //   POST  /admin/users/{id}/reset-password -> nouveau mot de passe temporaire
+//   POST  /admin/users { name, email, password, password_confirmation, role } -> créer un compte
+//   DELETE /admin/users/{id}          -> supprimer un compte (pas le sien)
 // Le serveur refuse tout cela à un non-administrateur.
 import type { Role } from '../auth/screens.ts'
 import { request } from './client.ts'
@@ -53,4 +55,15 @@ export async function forceMfa(id: number): Promise<void> {
 export async function resetPassword(id: number): Promise<string> {
   const reply = await request<{ temporary_password: string }>(`/admin/users/${id}/reset-password`, { method: 'POST' })
   return reply.temporary_password
+}
+
+export async function createAccount(name: string, email: string, password: string, role: Role): Promise<void> {
+  await request('/admin/users', {
+    method: 'POST',
+    body: JSON.stringify({ name, email, password, password_confirmation: password, role: roleToApi(role) }),
+  })
+}
+
+export async function deleteAccount(id: number): Promise<void> {
+  await request(`/admin/users/${id}`, { method: 'DELETE' })
 }

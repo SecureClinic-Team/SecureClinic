@@ -31,7 +31,8 @@ export function setToken(newToken: string | null) {
 async function send(path: string, options: RequestInit, accept: string): Promise<Response> {
   const headers: Record<string, string> = { Accept: accept }
   if (token) headers.Authorization = `Bearer ${token}`
-  if (options.body) headers['Content-Type'] = 'application/json'
+  // Un envoi de fichier (FormData) fixe lui-même son type : le navigateur ajoute la bonne frontière.
+  if (options.body && !(options.body instanceof FormData)) headers['Content-Type'] = 'application/json'
 
   let response: Response
   try {
