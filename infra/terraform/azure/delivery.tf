@@ -22,7 +22,7 @@ resource "azurerm_federated_identity_credential" "github" {
   user_assigned_identity_id = azurerm_user_assigned_identity.github.id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
-  subject                   = "repo:SecureClinic-Team/SecureClinic:environment:staging"
+  subject                   = "repo:SecureClinic-Team@349056225/SecureClinic@1418109281:environment:staging"
 }
 
 resource "azurerm_role_assignment" "github_push" {
