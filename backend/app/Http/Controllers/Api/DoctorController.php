@@ -10,6 +10,7 @@ use App\Services\AppointmentSlotService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class DoctorController extends Controller
 {
@@ -21,8 +22,24 @@ class DoctorController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $doctors = User::query()
-            ->where('role', User::ROLE_DOCTOR)
+        $query = User::query()
+            ->where('role', User::ROLE_DOCTOR);
+
+        $specialty = $request->query('specialty');
+        if (is_string($specialty) && $specialty !== '') {
+            // Démonstration P1 SAST (AVANT — branche non fusionnée) :
+            // requête SQL non préparée avec concaténation directe de l'entrée utilisateur.
+            $rows = DB::select(
+                "SELECT id FROM users WHERE role = 'doctor' AND specialty = '".$specialty."'"
+            );
+            $ids = array_map(
+                static fn (object $row): int => (int) ($row->id ?? 0),
+                $rows,
+            );
+            $query->whereIn('id', $ids);
+        }
+
+        $doctors = $query
             ->orderBy('name')
             ->paginate($this->resolvePerPage($request), ['id', 'name', 'specialty']);
 
