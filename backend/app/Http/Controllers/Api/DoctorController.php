@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use PDO;
 
 class DoctorController extends Controller
 {
@@ -27,15 +28,7 @@ class DoctorController extends Controller
 
         $specialty = $request->query('specialty');
         if (is_string($specialty) && $specialty !== '') {
-            // Démonstration P1 SAST (AVANT — branche non fusionnée) :
-            // requête SQL non préparée avec concaténation directe de l'entrée utilisateur.
-            $rows = DB::select(
-                "SELECT id FROM users WHERE role = 'doctor' AND specialty = '".$specialty."'"
-            );
-            $ids = array_map(
-                static fn (object $row): int => (int) ($row->id ?? 0),
-                $rows,
-            );
+            $ids = $this->findDoctorIdsBySpecialty(DB::connection()->getPdo(), $specialty);
             $query->whereIn('id', $ids);
         }
 
@@ -55,5 +48,27 @@ class DoctorController extends Controller
         return response()->json([
             'data' => $this->slots->availableSlots($doctorUser),
         ]);
+    }
+
+    /**
+     * Démonstration P1 SAST (AVANT — branche non fusionnée) :
+     * requête SQL PDO construite par concaténation directe (OWASP A05 / php:S2077).
+     *
+     * @return list<int>
+     */
+    private function findDoctorIdsBySpecialty(PDO $pdo, string $specialty): array
+    {
+        $statement = $pdo->query(
+            "SELECT id FROM users WHERE role = 'doctor' AND specialty = '".$specialty."'"
+        );
+
+        if ($statement === false) {
+            return [];
+        }
+
+        return array_map(
+            static fn (mixed $id): int => (int) $id,
+            $statement->fetchAll(PDO::FETCH_COLUMN),
+        );
     }
 }
