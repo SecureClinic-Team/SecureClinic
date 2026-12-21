@@ -11,6 +11,7 @@
   --slot: #4a69c4;
   --highlight: #e32b1f; /* rouge : décor uniquement */
   --danger: #b3140c; /* rouge des erreurs, lisible sur fond clair */
+  --success: #11693a; /* vert des confirmations, lisible sur fond clair */
   --on-action: #ffffff; /* texte du bouton principal */
   --bar: rgb(255 255 255 / 0.88); /* barre du haut */
   --track: rgb(11 13 16 / 0.06); /* piste du menu en pilule */
@@ -36,6 +37,7 @@
   --action-hover: #c9d1d9;
   --on-action: #0b0d10;
   --danger: #ff7a70;
+  --success: #5fd08a;
   --bar: rgb(21 26 32 / 0.88);
   --track: rgb(255 255 255 / 0.08);
   --marker: #2a323c;
@@ -537,6 +539,22 @@ button.small:hover {
   color: var(--danger);
 }
 
+/* Succès : coche verte, bien visible après un ajout */
+.message.success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--success);
+  border-radius: 8px;
+  color: var(--success);
+  font-weight: 500;
+}
+
+.message.success svg {
+  flex: none;
+}
+
 /* La carte contient le titre et le tableau : coins arrondis et une seule bordure */
 .table-card {
   margin-top: 16px;
@@ -799,12 +817,63 @@ select {
   width: 100%;
   min-width: 0; /* une liste aux options longues ne doit pas sortir de sa carte */
   height: 44px;
-  padding: 0 12px;
+  padding: 0 40px 0 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--surface);
+  background-color: var(--surface);
+  /* Flèche dessinée par nous : le même rendu sur tous les navigateurs, en clair comme en sombre */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a96a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
   color: inherit;
   font: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+
+[dir='rtl'] select {
+  padding: 0 12px 0 40px;
+  background-position: left 12px center;
+}
+
+select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Dans un tableau, la liste reste compacte et alignée avec les boutons voisins */
+td select {
+  height: 36px;
+  width: auto;
+  min-width: 140px;
+}
+
+/* Champ fichier : le bouton natif est remplacé par un bouton du même style que les autres */
+input[type='file'] {
+  width: 100%;
+  min-width: 0; /* le nom du fichier ne doit pas faire sortir le champ de sa carte */
+  box-sizing: border-box;
+  height: auto;
+  padding: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+input[type='file']::file-selector-button {
+  height: 32px;
+  margin-inline-end: 12px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--action);
+  color: var(--on-action);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+input[type='file']:hover::file-selector-button {
+  background: var(--action-hover);
 }
 
 select:disabled {
@@ -1072,6 +1141,59 @@ h3 {
 .toggle-password:hover {
   background: var(--bg);
   color: var(--text);
+}
+
+/* Icône d'aide « ! » et sa fenêtre */
+.help-button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 8px;
+  padding: 0;
+  vertical-align: middle;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+}
+
+.help-button:hover {
+  background: var(--bg);
+}
+
+.popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.popup {
+  max-width: 460px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto; /* sur un petit écran, la fenêtre défile au lieu de déborder */
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.popup h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.help-steps {
+  margin: 12px 0 20px;
+  padding-inline-start: 20px;
+}
+
+.help-steps li + li {
+  margin-top: 8px;
 }
 
 /* Entrée en douceur : un seul mouvement à l'ouverture de la page */

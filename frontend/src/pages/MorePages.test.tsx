@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { setToken } from '../api/client.ts'
+import { AuthContext, type Auth } from '../auth/useAuth.ts'
 import AdminAccountsPage from './AdminAccountsPage.tsx'
 import AdminAuditPage from './AdminAuditPage.tsx'
 import AdminIndicatorsPage from './AdminIndicatorsPage.tsx'
@@ -11,6 +12,16 @@ import PatientPrescriptionsPage from './PatientPrescriptionsPage.tsx'
 import ProfilePage from './ProfilePage.tsx'
 import SecretaryAppointmentsPage from './SecretaryAppointmentsPage.tsx'
 import SecretaryPatientsPage from './SecretaryPatientsPage.tsx'
+
+// Le profil lit l'utilisateur connecté : on en fournit un (patient par défaut).
+const renderProfile = (role: 'patient' | 'medecin' = 'patient') => {
+  const auth: Auth = { user: { name: 'Test', role }, signIn: () => {}, signOut: () => {} }
+  return render(
+    <AuthContext.Provider value={auth}>
+      <ProfilePage />
+    </AuthContext.Provider>,
+  )
+}
 
 // Un faux serveur : il répond comme l'API de Bachir, avec des données en mémoire.
 const HOUR = 60 * 60 * 1000
@@ -27,6 +38,8 @@ const staffRow = (id: number, patient: string, doctor: string, hours: number, st
   ({ id, patient, doctor, starts_at: at(hours), status })
 
 let calls: string[] = []
+let createdAccount: Record<string, string> = {}
+let prescriptionSent: { medication: string; pdf: File; jsonHeader: boolean } | null = null
 
 function stubServer() {
   calls = []
@@ -64,6 +77,11 @@ function stubServer() {
           { id: 1, actor_id: 1, resource_type: 'prescription', action: 'download_pdf', outcome: 'allowed', created_at: new Date().toISOString() },
         ],
       })
+    if (path === '/api/admin/users' && method === 'POST') {
+      createdAccount = JSON.parse(options.body as string)
+      users = [...users, { id: 9, name: createdAccount.name, email: createdAccount.email, role: createdAccount.role, mfa_enabled: false, locked_until: null }]
+      return Response.json({ message: 'ok' }, { status: 201 })
+    }
     if (path === '/api/admin/users') return Response.json({ data: users })
     if (path.endsWith('/reset-password')) return Response.json({ temporary_password: 'Tmp-Pass-1234' })
     const adminUser = path.match(/^\/api\/admin\/users\/(\d+)(\/unlock|\/force-mfa)?$/)
@@ -71,6 +89,7 @@ function stubServer() {
       const id = Number(adminUser[1])
       if (adminUser[2] === '/unlock') users = users.map((u) => (u.id === id ? { ...u, locked_until: null } : u))
       else if (adminUser[2]) users = users.map((u) => (u.id === id ? { ...u, mfa_enabled: false } : u))
+      else if (method === 'DELETE') users = users.filter((u) => u.id !== id)
       else if (method === 'PATCH') users = users.map((u) => (u.id === id ? { ...u, ...JSON.parse(options.body as string) } : u))
       return Response.json({ message: 'ok' })
     }
@@ -82,6 +101,19 @@ function stubServer() {
       // Le serveur refuse l'ancien mot de passe s'il est faux.
       if (body.current_password !== 'Ancien-Mot-2026!') return Response.json({ message: 'refusé' }, { status: 422 })
       return Response.json({ message: 'ok' })
+    }
+    if (path === '/api/patients/1/prescriptions' && method === 'GET')
+      return Response.json({ data: [{ id: 7, doctor: 'Dr Amina Benali', issued_at: '2026-11-20T09:40:00Z', medication: 'Amoxicilline 500 mg', instructions: '2 fois par jour.' }] })
+    if (path === '/api/prescriptions/7/pdf') return new Response(new Blob(['%PDF-1.4'], { type: 'application/pdf' }), { headers: { 'Content-Type': 'application/pdf' } })
+    if (path === '/api/patients/1/prescriptions' && method === 'POST') {
+      const form = options.body as FormData
+      // Un envoi de fichier ne doit pas être forcé en JSON : le navigateur fixe le type lui-même.
+      prescriptionSent = {
+        medication: String(form.get('medication')),
+        pdf: form.get('pdf') as File,
+        jsonHeader: (options.headers as Record<string, string>)['Content-Type'] === 'application/json',
+      }
+      return Response.json({ data: {} }, { status: 201 })
     }
     if (path === '/api/patients') return Response.json({ data: patients })
     const recordsPath = path.match(/^\/api\/patients\/(\d+)\/records$/)
@@ -156,7 +188,7 @@ test("ordonnances : un fichier qui n'est pas un PDF donne le message générique
 })
 
 test('profil : un mot de passe trop court est refusé', async () => {
-  render(<ProfilePage />)
+  renderProfile()
   await screen.findByText('patient@exemple.com')
   fireEvent.change(screen.getByLabelText('Mot de passe actuel'), { target: { value: 'Ancien-Mot-2026!' } })
   fireEvent.change(screen.getByLabelText('Nouveau mot de passe'), { target: { value: 'court' } })
@@ -166,7 +198,7 @@ test('profil : un mot de passe trop court est refusé', async () => {
 })
 
 test('profil : deux mots de passe différents sont refusés, deux identiques acceptés', async () => {
-  render(<ProfilePage />)
+  renderProfile()
   await screen.findByText('patient@exemple.com')
   const set = (label: string, value: string) =>
     fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -248,6 +280,33 @@ test("admin : réinitialise le MFA du personnel (pas des patients) après confir
   confirm.mockRestore()
 })
 
+test("admin : crée un compte (rôle de l'API), refuse un mot de passe faible, et supprime après confirmation", async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  render(<AdminAccountsPage />)
+  await screen.findByRole('table')
+  const form = screen.getByRole('heading', { name: 'Créer un compte' }).closest('section')!
+  const inForm = within(form)
+  fireEvent.change(inForm.getByLabelText('Nom'), { target: { value: 'Dr Sara Alaoui' } })
+  fireEvent.change(inForm.getByLabelText('Adresse e-mail'), { target: { value: 'sara@exemple.com' } })
+  fireEvent.change(inForm.getByLabelText('Mot de passe'), { target: { value: 'faible' } })
+  fireEvent.submit(form.querySelector('form')!)
+  expect((await inForm.findByRole('alert')).textContent).toContain('Mot de passe trop faible')
+  expect(calls).not.toContain('POST /api/admin/users')
+
+  fireEvent.change(inForm.getByLabelText('Mot de passe'), { target: { value: 'Un-Mot-De-Passe-2026!' } })
+  fireEvent.submit(form.querySelector('form')!)
+  await waitFor(() => expect(calls).toContain('POST /api/admin/users'))
+  // Le serveur reçoit « doctor », pas « medecin »
+  expect(createdAccount.role).toBe('doctor')
+  expect(createdAccount.password_confirmation).toBe('Un-Mot-De-Passe-2026!')
+  expect(await screen.findByText('Dr Sara Alaoui')).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Supprimer le compte de Dr Sara Alaoui' }))
+  await waitFor(() => expect(calls).toContain('DELETE /api/admin/users/9'))
+  await waitFor(() => expect(screen.queryByText('Dr Sara Alaoui')).toBeNull())
+  confirm.mockRestore()
+})
+
 test("admin : sans confirmation, rien n'est envoyé au serveur", async () => {
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
   render(<AdminAccountsPage />)
@@ -286,7 +345,7 @@ test("admin : le journal se filtre sur les échecs et n'a aucun bouton", async (
 })
 
 test("profil : un mot de passe sans symbole est refusé, et le serveur refuse un mauvais mot de passe actuel", async () => {
-  render(<ProfilePage />)
+  renderProfile()
   await screen.findByText('patient@exemple.com')
   const set = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
   const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Modifier le mot de passe' }))
@@ -304,6 +363,34 @@ test("profil : un mot de passe sans symbole est refusé, et le serveur refuse un
   submit()
   await waitFor(() => expect(calls).toContain('POST /api/user/change-password'))
   expect((await screen.findByRole('alert')).textContent).toContain('Mot de passe refusé')
+})
+
+test("médecin : envoie une ordonnance PDF, et un fichier qui n'est pas un PDF est refusé", async () => {
+  prescriptionSent = null
+  render(<DoctorPatientsPage />)
+  fireEvent.click(await screen.findByRole('button', { name: /^Ouvrir le dossier de Yassine/ }))
+  const form = (await screen.findByRole('heading', { name: 'Ordonnances' })).closest('section')!
+  const inForm = within(form)
+  // Les ordonnances déjà émises sont listées, avec leur PDF
+  expect(await inForm.findByText('Amoxicilline 500 mg')).toBeTruthy()
+  fireEvent.change(inForm.getByLabelText('Médicament'), { target: { value: 'Paracétamol 1 g' } })
+  fireEvent.change(inForm.getByLabelText('Instructions'), { target: { value: '3 fois par jour.' } })
+
+  // Un fichier texte : refusé avant tout envoi
+  const fileField = inForm.getByLabelText('Fichier PDF (5 Mo maximum)')
+  fireEvent.change(fileField, { target: { files: [new File(['bonjour'], 'note.txt', { type: 'text/plain' })] } })
+  // submit direct : jsdom ne voit pas les fichiers choisis dans la vérification « champ obligatoire »
+  fireEvent.submit(form.querySelector('form')!)
+  expect((await inForm.findByRole('alert')).textContent).toContain('PDF de 5 Mo')
+  expect(prescriptionSent).toBeNull()
+
+  // Un vrai PDF : envoyé avec le médicament, sans forcer l'en-tête JSON
+  fireEvent.change(fileField, { target: { files: [new File(['%PDF-1.4'], 'ordonnance.pdf', { type: 'application/pdf' })] } })
+  fireEvent.submit(form.querySelector('form')!)
+  expect(await inForm.findByText('Ordonnance ajoutée.')).toBeTruthy()
+  expect(prescriptionSent!.medication).toBe('Paracétamol 1 g')
+  expect(prescriptionSent!.pdf.name).toBe('ordonnance.pdf')
+  expect(prescriptionSent!.jsonHeader).toBe(false)
 })
 
 test('admin : les indicateurs affichent les chiffres', async () => {
@@ -324,8 +411,18 @@ test('agenda et rendez-vous de la secrétaire : un rendez-vous annulé est gris�
   expect((await rowsOf()).filter((r) => r.classList.contains('muted-row'))).toHaveLength(0)
 })
 
+test("profil : un patient peut activer son MFA facultatif, pas le personnel", async () => {
+  const { unmount } = renderProfile()
+  await screen.findByText('patient@exemple.com')
+  expect(screen.getByRole('button', { name: 'Afficher ma clé secrète' })).toBeTruthy()
+  unmount()
+  renderProfile('medecin')
+  await screen.findByText('patient@exemple.com')
+  expect(screen.queryByRole('button', { name: 'Afficher ma clé secrète' })).toBeNull()
+})
+
 test('un champ mot de passe peut être affiché puis masqué, pas un champ e-mail', async () => {
-  render(<ProfilePage />)
+  renderProfile()
   await screen.findByText('patient@exemple.com')
   const field = screen.getByLabelText('Mot de passe actuel') as HTMLInputElement
   expect(field.type).toBe('password')

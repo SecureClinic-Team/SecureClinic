@@ -123,7 +123,7 @@ export default function PatientAppointmentsPage() {
       <h1>{t('Mes rendez-vous')}</h1>
 
       {error && <Message kind="error">{error}</Message>}
-      {notice && <Message kind="empty">{notice}</Message>}
+      {notice && <Message kind="success">{notice}</Message>}
 
       {next && (
         <section className="next-card" aria-labelledby="next-title">
