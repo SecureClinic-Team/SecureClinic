@@ -97,6 +97,13 @@ jobs:
           docker compose up -d --wait --no-deps postgres
           docker compose exec -T backend php artisan migrate:status --no-ansi | grep 'Ran'
 
+      - name: Verify private storage survives a backend replacement
+        shell: bash
+        run: |
+          docker compose exec -T backend sh -ec 'umask 077; printf "%s" "compose-private-storage" > storage/app/private/.compose-smoke'
+          docker compose up -d --no-deps --no-build --force-recreate --wait --wait-timeout 90 backend
+          docker compose exec -T backend sh -ec 'test "$(cat storage/app/private/.compose-smoke)" = "compose-private-storage"; rm storage/app/private/.compose-smoke'
+
       - name: Remove ephemeral containers
         if: always() && hashFiles('.env') != ''
         run: docker compose down --volumes

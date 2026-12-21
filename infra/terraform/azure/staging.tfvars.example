@@ -1,0 +1,9 @@
+location             = "northcentralus"
+vm_size              = "Standard_B2als_v2"
+registry_name        = "secureclinicstaging50d583f"
+dns_label            = "secureclinic-staging-50d583f"
+enable_http          = true
+admin_ssh_public_key = "ssh-ed25519 REMPLACER_PAR_LA_CLE_PUBLIQUE"
+
+# Optional. Leave SSH closed when deploying through Azure Run Command.
+# admin_ssh_ipv4 = "203.0.113.10"

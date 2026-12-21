@@ -2,16 +2,16 @@
 
 ## Références de départ
 
-Audit réalisé le 8 décembre 2026. La branche distante `main` pointait sur `847985c`. Elle contenait le modèle Threat Dragon V1, le hook local Gitleaks et les jobs CI habituels. Les répertoires d’application de cette révision contenaient des fichiers de maintien de répertoire. Le backend de la [PR #37](https://github.com/SecureClinic-Team/SecureClinic/pull/37), révision `36b01e0`, déclare PostgreSQL et la route `/api/health`. Le frontend de la [PR #42](https://github.com/SecureClinic-Team/SecureClinic/pull/42) a été vérifié à la révision `261438e`. Les deux PR étaient ouvertes lors de l’audit.
+Audit initial réalisé le 8 décembre 2026. Résultats post-fusion vérifiés sur `main` à la révision `ab01d94`. La branche distante `main` pointait sur `847985c`. Elle contenait le modèle Threat Dragon V1, le hook local Gitleaks et les jobs CI habituels. Les répertoires d’application de cette révision contenaient des fichiers de maintien de répertoire. Le backend de la [PR #37](https://github.com/SecureClinic-Team/SecureClinic/pull/37), révision `36b01e0`, déclare PostgreSQL et la route `/api/health`. Le frontend de la [PR #42](https://github.com/SecureClinic-Team/SecureClinic/pull/42) a été vérifié à la révision `261438e`. Les deux PR étaient ouvertes lors de l’audit.
 
 ## Objectif et corrections
 
 | Objectif | Choix et configuration | Intégration et preuve |
 | --- | --- | --- |
 | Isoler la base | Réseau interne `db`, volume nommé, authentification SCRAM et rôles séparés pour Laravel et les migrations. | Le rendu Compose et `docker inspect` montrent que PostgreSQL et PHP-FPM ont zéro port publié. Après redémarrage, Laravel a retrouvé les cinq migrations sur le volume. Le job `compose-check` reproduit ces contrôles lorsque les deux applications sont présentes. |
-| Réduire l’exposition HTTP | Nginx comme seul point d’entrée, image non privilégiée, contrôle du corps, en-têtes, limitation des POST d’authentification et variante TLS. Laravel utilise `APP_DEBUG=false`. | Le rendu des variantes HTTP et TLS réussit. Le job `compose-check` prévoit de vérifier la réponse API et les en-têtes. Le frontend et l’API ont répondu en HTTPS avec un certificat local de test. L’API a renvoyé 401 sur une route protégée appelée sans jeton. Nginx a chargé la limite de 30 requêtes/minute pour les POST d’authentification et la limite de corps de 8 Mio. |
+| Réduire l’exposition HTTP | Nginx comme seul point d’entrée, image non privilégiée, contrôle du corps, en-têtes, limitation des POST d’authentification et variante TLS. Laravel utilise `APP_DEBUG=false`. | Le rendu des variantes HTTP et TLS réussit. Le job `compose-check` démarre la pile et vérifie les réponses web et API. Le frontend et l’API ont répondu en HTTPS avec un certificat local de test. L’API a renvoyé 401 sur une route protégée appelée sans jeton. Nginx a chargé la limite de 30 requêtes/minute pour les POST d’authentification et la limite de corps de 8 Mio. |
 | Écarter les secrets des sources | Fichier `.env.example` vide pour les secrets, fichiers sensibles ignorés, contextes de build limités. | `git check-ignore` confirme l’exclusion de `.env`, `backend/.env`, `frontend/.env.local` et `secrets/privkey.pem`. Le hook Gitleaks a validé les commits de code. |
-| Maintenir les contrôles d’intégration | Règle active avec approbation et jobs exigés, plus validation Compose dédiée. | Le statut de `dast-zap` correspond à un scan ignoré sur [le run observé](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/47642969205/job/146061330640). Voir [la procédure](../../../ci/main-protection.md) pour activer les checks supplémentaires après vérification. |
+| Maintenir les contrôles d’intégration | Règle active avec approbation et jobs exigés, plus validation Compose dédiée. | Lors de l’audit initial, `dast-zap` correspond à un scan ignoré sur [le run observé](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/47642969205/job/146061330640). Voir [la procédure](../../../ci/main-protection.md) pour activer les checks supplémentaires après vérification. |
 
 ## Commandes et mesures observées
 
@@ -41,7 +41,9 @@ Audit réalisé le 8 décembre 2026. La branche distante `main` pointait sur `84
 
 ## Résultats GitHub Actions
 
-La [PR #43](https://github.com/SecureClinic-Team/SecureClinic/pull/43) cible `main`. Les deux workflows sont terminés sur la révision `f264100`. Les durées ci-dessous correspondent aux jobs GitHub Actions.
+### Avant la correction des conditions CI
+
+Les deux workflows de la PR #43 sont terminés sur la révision `f264100`. Les durées ci-dessous correspondent aux jobs GitHub Actions.
 
 | Job | Résultat et durée | Étapes exécutées |
 | --- | --- | --- |
@@ -52,7 +54,24 @@ La [PR #43](https://github.com/SecureClinic-Team/SecureClinic/pull/43) cible `ma
 | [`mobile-check`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48179516338/job/147878398488) | Succès, 5 s | Vérifications ignorées car le manifeste mobile est absent du checkout. |
 | [`dast-zap`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48179516338/job/147878397894) | Succès, 4 s | Démarrage et scan ignorés. Le détecteur du workflow ne reconnaît pas `compose.yaml`. |
 
-Les quatre contrôles exigés par le [ruleset de main](https://github.com/SecureClinic-Team/SecureClinic/rules/26001881) sont `backend-tests`, `frontend-build`, `mobile-check` et `gitleaks`. Le job `dast-zap` pourra être ajouté après exécution effective du scan. [`larastan`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/46760383199/job/143047112020) et [`sonarqube`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/46760383199/job/143047112049) réussissent sur la [PR #37](https://github.com/SecureClinic-Team/SecureClinic/pull/37), encore ouverte et signalée en conflit. Leur ajout aux checks requis dépend de sa fusion et d’un run réussi sur `main`.
+### Dernière révision de la PR #43
+
+La [PR #43](https://github.com/SecureClinic-Team/SecureClinic/pull/43) a été fusionnée dans `main`. Les deux workflows ont réussi à la dernière révision de la PR, `70de96d`.
+
+| Job | Résultat et durée | Étapes constatées |
+| --- | --- | --- |
+| [`backend-tests`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48183255690/job/147891514772) | Succès, 16 s | Tests Laravel exécutés. |
+| [`frontend-build`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48183255690/job/147891514782) | Succès, 17 s | Installation, lint, tests et build exécutés. |
+| [`compose-check`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48183255681/job/147891513319) | Succès, 95 s | Variantes Compose et TLS validées. Pile démarrée et vérifiée. |
+| [`dast-zap`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48183255690/job/147891514821) | Succès, 147 s | Application démarrée, scan ZAP exécuté et rapport déposé. |
+| [`gitleaks`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48183255690/job/147891514810) | Succès, 8 s | Recherche de secrets exécutée. |
+| [`mobile-check`](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/48183255690/job/147891514465) | Succès du job, 9 s | Installation, lint et tests ignorés en l’absence du manifeste Expo. |
+
+### Vérification sur main après la fusion de la PR #37
+
+Le [workflow Compose](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/49608959697) réussit sur `ab01d94` et la pile est vérifiée. Dans [SecureClinic CI](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/49608959749), les tests Laravel et React, Gitleaks, ZAP et [Larastan](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/49608959749/job/152772664615) réussissent. Les étapes mobiles restent ignorées. Le job [SonarQube](https://github.com/SecureClinic-Team/SecureClinic/actions/runs/49608959749/job/152772664549) échoue à l’étape d’analyse, après génération de la couverture.
+
+Le [ruleset actif de main](https://github.com/SecureClinic-Team/SecureClinic/rules/26001881) exige `backend-tests`, `frontend-build`, `mobile-check`, `gitleaks`, `dast-zap`, `larastan`, `sonarqube` et `compose-check`. La condition SonarQube reste à satisfaire pour obtenir un pipeline complet au vert.
 
 ## Activation des tests d’intégration
 
@@ -64,10 +83,10 @@ La coordination avec le responsable backend est consignée dans la [PR #43](http
 
 ## Choix de la base
 
-L’implémentation Laravel de la PR #37 et le modèle de menaces utilisent PostgreSQL. Le [ticket #14](https://github.com/SecureClinic-Team/SecureClinic/issues/14) le présente encore comme un choix en discussion. La validation technique locale est acquise. La confirmation formelle par l’équipe reste à consigner.
+L’implémentation Laravel de la PR #37 et le modèle de menaces utilisent PostgreSQL. PostgreSQL est intégré à `main` et vérifié dans Compose. Le [ticket #14](https://github.com/SecureClinic-Team/SecureClinic/issues/14) est toujours ouvert et présente le choix comme étant en discussion. La confirmation formelle de l’équipe reste à consigner.
 
 ## Limites
 
-Docker Desktop a quitté pendant le premier build. Le test complet a été repris après redémarrage du moteur et mise de côté des anciens dossiers de sockets. Les résultats d’intégration proviennent d’une copie locale avec les deux branches applicatives. La validation CI de la pile complète, les durées de déploiement et l’évaluation de la limitation sous charge restent en attente. Les mesures npm, Vitest et Vite du tableau proviennent de l’exécution native.
+Docker Desktop a quitté pendant le premier build. Le test complet a été repris après redémarrage du moteur et mise de côté des anciens dossiers de sockets. Les mesures Docker locales proviennent d’une copie de travail avec les deux branches applicatives. Le déploiement persistant et l’évaluation de la limitation sous charge restent à vérifier. Les mesures npm, Vitest et Vite du tableau proviennent de l’exécution native.
 
 Branche de travail `infra/docker-compose`. La durée totale de réalisation reste à renseigner.
