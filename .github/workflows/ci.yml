@@ -553,8 +553,8 @@ jobs:
       contents: read
       actions: read
     env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6-luna' }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -581,18 +581,18 @@ jobs:
 
       - name: Generate AI summary
         id: ai-summary
-        if: env.OPENAI_API_KEY != ''
+        if: env.GEMINI_API_KEY != ''
         continue-on-error: true
         run: python3 infra/ci/summarize-security-reports.py ai-input
 
       - name: Explain skipped AI summary
-        if: env.OPENAI_API_KEY == ''
+        if: env.GEMINI_API_KEY == ''
         run: |
           mkdir -p ai-output
           cat > ai-output/security-summary.md <<'EOF'
           # AI security summary unavailable
 
-          Configure the `OPENAI_API_KEY` GitHub Actions secret to enable this advisory step.
+          Configure the `GEMINI_API_KEY` GitHub Actions secret to enable this advisory step.
           Core security scans remain independent of this optional summary.
           EOF
 

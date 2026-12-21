@@ -49,12 +49,12 @@ Responsable : Mouad (P7). Les responsables ci-dessous sont proposés selon la r�
 
 ## LLM — OWASP 2026 (périmètre conditionnel)
 
-Intégration ajoutée dans la branche `feature/ai-security-summary` : appel OpenAI Responses limité à un résumé consultatif des rapports CI filtrés. Le job ne tourne que sur `main` (push ou lancement manuel), sans permission d’écriture. Voir [les détails et limites](ai-security-summary.md). L’exécution réelle reste à prouver après configuration de `OPENAI_API_KEY` dans GitHub Actions.
+Intégration ajoutée dans une branche dédiée : appel Gemini limité à un résumé consultatif de comptages de sécurité agrégés. Le job ne tourne que sur `main` (push ou lancement manuel), sans permission d’écriture. Le niveau gratuit peut utiliser les données pour l’amélioration des produits; voir [les détails et limites](ai-security-summary.md). L’exécution réelle reste à prouver après configuration de `GEMINI_API_KEY` dans GitHub Actions.
 
 | Risque | Contrôle / outil | Test avant → après attendu | Correction / PR | Responsable | Statut |
 |---|---|---|---|---|---|
 | LLM01 Prompt Injection | Rapports réduits à des champs filtrés; prompt traite les valeurs comme données non fiables | Instruction injectée → aucune action autorisée | [Script de résumé](../../infra/ci/summarize-security-reports.py) | Handache | Mesure codée; test d’injection à faire |
-| LLM02 Sensitive Information Disclosure | Pas de rapport brut; champs limités et filtrés | URL/adresse/texte non autorisé → omis ou réduit | [Détails du filtrage](ai-security-summary.md) | Handache | Mesure codée; revue des données à confirmer |
+| LLM02 Sensitive Information Disclosure | Seuls les comptages agrégés sont transmis; niveau gratuit soumis aux conditions Google | Détail de vulnérabilité → omis avant envoi | [Détails du filtrage et confidentialité](ai-security-summary.md) | Handache | Agrégation codée; confidentialité des comptages à valider en équipe |
 | LLM03 Excessive Agency | Job en lecture seule, sans écriture ni déploiement | Demande de fusion → aucune action possible | [Job CI](../../.github/workflows/ci.yml) | Handache | Permissions configurées; exécution GitHub à vérifier |
 | LLM04 Supply Chain | Appel HTTP Python standard, aucune dépendance SDK IA ajoutée | Dépendance IA tierce → aucune introduite | [Script de résumé](../../infra/ci/summarize-security-reports.py) | Handache | Pas de SDK IA ajouté |
 | LLM05 Data and Model Poisoning | Rapports CI consommés comme données non fiables; pas d’entraînement | Rapport malformé → parsing ignoré ou champs filtrés | [Script de résumé](../../infra/ci/summarize-security-reports.py) | Handache | Mesure codée; provenance des artefacts dépend de GitHub Actions |
