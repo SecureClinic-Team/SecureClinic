@@ -1,10 +1,7 @@
 import { request } from './client.ts'
 
-// Journal d'audit (vrai : /medical-access-logs) et indicateurs (FAUSSES données, pas encore de route).
-//
-// Contrat proposé (à faire valider par l'équipe) :
-//   GET   /admin/indicators          -> les chiffres de sécurité
-// Le serveur doit refuser tout cela à un non-administrateur.
+// Journal d'audit (/medical-access-logs) et indicateurs (/admin/indicators).
+// Le serveur refuse tout cela à un non-administrateur.
 
 export type AuditEvent = {
   id: number
@@ -47,6 +44,15 @@ export async function listAuditEvents(): Promise<AuditEvent[]> {
   }))
 }
 
+// Des chiffres seulement : l'API ne donne aucun nom, e-mail ou adresse IP.
 export async function getIndicators(): Promise<Indicators> {
-  return { failedLogins24h: 12, lockedAccounts: 1, mfaCoverage: 64, auditEvents24h: 238 }
+  const reply = await request<{
+    data: { failed_logins_24h: number; locked_accounts: number; mfa_coverage: number; audit_events_24h: number }
+  }>('/admin/indicators')
+  return {
+    failedLogins24h: reply.data.failed_logins_24h,
+    lockedAccounts: reply.data.locked_accounts,
+    mfaCoverage: reply.data.mfa_coverage,
+    auditEvents24h: reply.data.audit_events_24h,
+  }
 }

@@ -2,6 +2,8 @@
 //   GET   /admin/users                -> la liste (paginée)
 //   PATCH /admin/users/{id}  { role } -> changer le rôle
 //   POST  /admin/users/{id}/unlock    -> débloquer un compte verrouillé
+//   POST  /admin/users/{id}/force-mfa -> remettre le MFA à zéro (personnel seulement)
+//   POST  /admin/users/{id}/reset-password -> nouveau mot de passe temporaire
 // Le serveur refuse tout cela à un non-administrateur.
 import type { Role } from '../auth/screens.ts'
 import { request } from './client.ts'
@@ -41,4 +43,14 @@ export async function changeRole(id: number, role: Role): Promise<void> {
 
 export async function unlockAccount(id: number): Promise<void> {
   await request(`/admin/users/${id}/unlock`, { method: 'POST' })
+}
+
+export async function forceMfa(id: number): Promise<void> {
+  await request(`/admin/users/${id}/force-mfa`, { method: 'POST' })
+}
+
+// Le serveur renvoie le mot de passe temporaire une seule fois : on le rend à l'écran, sans le garder.
+export async function resetPassword(id: number): Promise<string> {
+  const reply = await request<{ temporary_password: string }>(`/admin/users/${id}/reset-password`, { method: 'POST' })
+  return reply.temporary_password
 }

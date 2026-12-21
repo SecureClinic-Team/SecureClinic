@@ -442,6 +442,35 @@ button.small:hover {
   background: var(--bg);
 }
 
+/* Plusieurs petits boutons dans une cellule de tableau */
+.qr-code {
+  display: block;
+  width: 192px;
+  height: 192px;
+  border-radius: 8px;
+}
+
+/* Téléphone (écran tactile) : le lien. Ordinateur (souris) : le QR code à scanner. */
+.qr-box {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qr-box {
+    display: block;
+  }
+
+  .open-link {
+    display: none;
+  }
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .menu-button {
   display: none;
 }
@@ -590,34 +619,6 @@ tbody tr:hover td {
   max-width: 420px;
   margin: 15vh auto 0;
   padding: 0 24px;
-}
-
-/* Outil de développement sur la page de connexion */
-
-.dev-box {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px dashed var(--line);
-}
-
-.dev-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.dev-buttons button {
-  height: 32px;
-  margin: 0;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-}
-
-.dev-buttons button:hover {
-  background: var(--bg);
 }
 
 /* ---------- Écrans : cartes, formulaire de réservation, listes déroulantes ---------- */

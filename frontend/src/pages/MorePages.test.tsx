@@ -8,7 +8,7 @@ import AdminIndicatorsPage from './AdminIndicatorsPage.tsx'
 import DoctorAgendaPage from './DoctorAgendaPage.tsx'
 import DoctorPatientsPage from './DoctorPatientsPage.tsx'
 import PatientPrescriptionsPage from './PatientPrescriptionsPage.tsx'
-import PatientProfilePage from './PatientProfilePage.tsx'
+import ProfilePage from './ProfilePage.tsx'
 import SecretaryAppointmentsPage from './SecretaryAppointmentsPage.tsx'
 import SecretaryPatientsPage from './SecretaryPatientsPage.tsx'
 
@@ -65,11 +65,22 @@ function stubServer() {
         ],
       })
     if (path === '/api/admin/users') return Response.json({ data: users })
-    const adminUser = path.match(/^\/api\/admin\/users\/(\d+)(\/unlock)?$/)
+    if (path.endsWith('/reset-password')) return Response.json({ temporary_password: 'Tmp-Pass-1234' })
+    const adminUser = path.match(/^\/api\/admin\/users\/(\d+)(\/unlock|\/force-mfa)?$/)
     if (adminUser) {
       const id = Number(adminUser[1])
-      if (adminUser[2]) users = users.map((u) => (u.id === id ? { ...u, locked_until: null } : u))
+      if (adminUser[2] === '/unlock') users = users.map((u) => (u.id === id ? { ...u, locked_until: null } : u))
+      else if (adminUser[2]) users = users.map((u) => (u.id === id ? { ...u, mfa_enabled: false } : u))
       else if (method === 'PATCH') users = users.map((u) => (u.id === id ? { ...u, ...JSON.parse(options.body as string) } : u))
+      return Response.json({ message: 'ok' })
+    }
+    if (path === '/api/admin/indicators')
+      return Response.json({ data: { failed_logins_24h: 12, locked_accounts: 1, mfa_coverage: 64, audit_events_24h: 238 } })
+    if (path === '/api/user') return Response.json({ id: 1, name: 'Yassine El Amrani', email: 'patient@exemple.com', role: 'patient', mfa_enabled: false })
+    if (path === '/api/user/change-password') {
+      const body = JSON.parse(options.body as string)
+      // Le serveur refuse l'ancien mot de passe s'il est faux.
+      if (body.current_password !== 'Ancien-Mot-2026!') return Response.json({ message: 'refusé' }, { status: 422 })
       return Response.json({ message: 'ok' })
     }
     if (path === '/api/patients') return Response.json({ data: patients })
@@ -145,27 +156,27 @@ test("ordonnances : un fichier qui n'est pas un PDF donne le message générique
 })
 
 test('profil : un mot de passe trop court est refusé', async () => {
-  render(<PatientProfilePage />)
+  render(<ProfilePage />)
   await screen.findByText('patient@exemple.com')
-  fireEvent.change(screen.getByLabelText('Mot de passe actuel'), { target: { value: 'ancien-mot-de-passe' } })
+  fireEvent.change(screen.getByLabelText('Mot de passe actuel'), { target: { value: 'Ancien-Mot-2026!' } })
   fireEvent.change(screen.getByLabelText('Nouveau mot de passe'), { target: { value: 'court' } })
   fireEvent.change(screen.getByLabelText('Confirmer le nouveau mot de passe'), { target: { value: 'court' } })
   fireEvent.click(screen.getByRole('button', { name: 'Modifier le mot de passe' }))
-  expect((await screen.findByRole('alert')).textContent).toContain('12 caractères')
+  expect((await screen.findByRole('alert')).textContent).toContain('12 caractères minimum')
 })
 
 test('profil : deux mots de passe différents sont refusés, deux identiques acceptés', async () => {
-  render(<PatientProfilePage />)
+  render(<ProfilePage />)
   await screen.findByText('patient@exemple.com')
   const set = (label: string, value: string) =>
     fireEvent.change(screen.getByLabelText(label), { target: { value } })
-  set('Mot de passe actuel', 'ancien-mot-de-passe')
-  set('Nouveau mot de passe', 'un-nouveau-mot-de-passe')
-  set('Confirmer le nouveau mot de passe', 'autre-chose-du-tout')
+  set('Mot de passe actuel', 'Ancien-Mot-2026!')
+  set('Nouveau mot de passe', 'Nouveau-Mot-2027#')
+  set('Confirmer le nouveau mot de passe', 'Autre-Chose-2028#')
   fireEvent.click(screen.getByRole('button', { name: 'Modifier le mot de passe' }))
   expect((await screen.findByRole('alert')).textContent).toContain('pas identiques')
 
-  set('Confirmer le nouveau mot de passe', 'un-nouveau-mot-de-passe')
+  set('Confirmer le nouveau mot de passe', 'Nouveau-Mot-2027#')
   fireEvent.click(screen.getByRole('button', { name: 'Modifier le mot de passe' }))
   expect(await screen.findByText('Mot de passe modifié.')).toBeTruthy()
   expect((screen.getByLabelText('Nouveau mot de passe') as HTMLInputElement).value).toBe('')
@@ -225,6 +236,37 @@ test("admin : change le rôle (nom de l'API) et débloque un compte verrouillé"
   expect(calls).toContain('POST /api/admin/users/4/unlock')
 })
 
+test("admin : réinitialise le MFA du personnel (pas des patients) après confirmation", async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  render(<AdminAccountsPage />)
+  await screen.findByRole('table')
+  // Un patient n'a pas ce bouton : le MFA n'est obligatoire que pour le personnel.
+  expect(screen.queryByRole('button', { name: 'Réinitialiser le MFA de Yassine El Amrani' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Réinitialiser le MFA de Dr Amina Benali' }))
+  await waitFor(() => expect(calls).toContain('POST /api/admin/users/2/force-mfa'))
+  expect(confirm).toHaveBeenCalledTimes(1)
+  confirm.mockRestore()
+})
+
+test("admin : sans confirmation, rien n'est envoyé au serveur", async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  render(<AdminAccountsPage />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Nouveau mot de passe pour Dr Amina Benali' }))
+  expect(calls.some((c) => c.includes('reset-password'))).toBe(false)
+  confirm.mockRestore()
+})
+
+test("admin : le mot de passe temporaire s'affiche une fois, puis disparaît à l'action suivante", async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  render(<AdminAccountsPage />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Nouveau mot de passe pour Dr Amina Benali' }))
+  expect(await screen.findByText('Tmp-Pass-1234')).toBeTruthy()
+  expect(calls).toContain('POST /api/admin/users/2/reset-password')
+  fireEvent.click(screen.getByRole('button', { name: 'Réinitialiser le MFA de Dr Amina Benali' }))
+  await waitFor(() => expect(screen.queryByText('Tmp-Pass-1234')).toBeNull())
+  confirm.mockRestore()
+})
+
 test("admin : une erreur du serveur donne le message générique", async () => {
   vi.stubGlobal('fetch', async () => Response.json({ message: 'SQLSTATE secret' }, { status: 500 }))
   render(<AdminAccountsPage />)
@@ -241,6 +283,27 @@ test("admin : le journal se filtre sur les échecs et n'a aucun bouton", async (
   expect(failed[0].textContent).toContain('Utilisateur n° 9')
   expect(failed[0].textContent).toContain("Consultation d'un dossier")
   expect(screen.queryAllByRole('button')).toHaveLength(0)
+})
+
+test("profil : un mot de passe sans symbole est refusé, et le serveur refuse un mauvais mot de passe actuel", async () => {
+  render(<ProfilePage />)
+  await screen.findByText('patient@exemple.com')
+  const set = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Modifier le mot de passe' }))
+
+  set('Mot de passe actuel', 'Ancien-Mot-2026!')
+  set('Nouveau mot de passe', 'NouveauMot2027')
+  set('Confirmer le nouveau mot de passe', 'NouveauMot2027')
+  submit()
+  expect((await screen.findByRole('alert')).textContent).toContain('symbole')
+  expect(calls).not.toContain('POST /api/user/change-password')
+
+  set('Mot de passe actuel', 'faux-mot-de-passe')
+  set('Nouveau mot de passe', 'Nouveau-Mot-2027#')
+  set('Confirmer le nouveau mot de passe', 'Nouveau-Mot-2027#')
+  submit()
+  await waitFor(() => expect(calls).toContain('POST /api/user/change-password'))
+  expect((await screen.findByRole('alert')).textContent).toContain('Mot de passe refusé')
 })
 
 test('admin : les indicateurs affichent les chiffres', async () => {
@@ -262,7 +325,7 @@ test('agenda et rendez-vous de la secrétaire : un rendez-vous annulé est gris�
 })
 
 test('un champ mot de passe peut être affiché puis masqué, pas un champ e-mail', async () => {
-  render(<PatientProfilePage />)
+  render(<ProfilePage />)
   await screen.findByText('patient@exemple.com')
   const field = screen.getByLabelText('Mot de passe actuel') as HTMLInputElement
   expect(field.type).toBe('password')

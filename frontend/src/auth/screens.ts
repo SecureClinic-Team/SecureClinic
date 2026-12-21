@@ -26,13 +26,16 @@ export const SCREENS: Screen[] = [
 
   { role: 'medecin', path: '/medecin/agenda', label: 'Mon agenda' },
   { role: 'medecin', path: '/medecin/patients', label: 'Mes patients' },
+  { role: 'medecin', path: '/medecin/profil', label: 'Mon profil' },
 
   { role: 'secretaire', path: '/secretariat/rendez-vous', label: 'Rendez-vous' },
   { role: 'secretaire', path: '/secretariat/patients', label: 'Patients' },
+  { role: 'secretaire', path: '/secretariat/profil', label: 'Mon profil' },
 
   { role: 'admin', path: '/admin/comptes', label: 'Comptes et rôles' },
   { role: 'admin', path: '/admin/audit', label: "Journal d'audit" },
   { role: 'admin', path: '/admin/indicateurs', label: 'Indicateurs de sécurité' },
+  { role: 'admin', path: '/admin/profil', label: 'Mon profil' },
 ]
 
 export function screensOf(role: Role): Screen[] {

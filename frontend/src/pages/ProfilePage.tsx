@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { GENERIC_ERROR } from '../api/client.ts'
-import { MIN_PASSWORD_LENGTH, changePassword, getProfile } from '../api/profile.ts'
+import { ApiError, GENERIC_ERROR } from '../api/client.ts'
+import { MIN_PASSWORD_LENGTH, changePassword, getProfile, isStrongPassword } from '../api/profile.ts'
 import Message from '../components/Message.tsx'
 import TextField from '../components/TextField.tsx'
 import useLoad from '../components/useLoad.ts'
 import { useLang } from '../i18n/useLang.ts'
 
-// L'écran « Mon profil » du patient : ses informations et le changement de mot de passe.
-export default function PatientProfilePage() {
+// L'écran « Mon profil », le même pour tous les rôles : ses informations et le changement de mot de passe.
+export default function ProfilePage() {
   const { t } = useLang()
   const { data: profile, error: loadError } = useLoad(getProfile)
   const [current, setCurrent] = useState('')
@@ -20,8 +20,8 @@ export default function PatientProfilePage() {
     event.preventDefault()
     setNotice('')
     // Ces contrôles aident l'utilisateur. Le serveur doit refaire les mêmes.
-    if (next.length < MIN_PASSWORD_LENGTH) {
-      setError(t('Le nouveau mot de passe doit avoir au moins {n} caractères.', { n: MIN_PASSWORD_LENGTH }))
+    if (!isStrongPassword(next)) {
+      setError(t('{n} caractères minimum, avec majuscule, minuscule, chiffre et symbole', { n: MIN_PASSWORD_LENGTH }))
       return
     }
     if (next !== confirm) {
@@ -39,8 +39,10 @@ export default function PatientProfilePage() {
       setCurrent('')
       setNext('')
       setConfirm('')
-    } catch {
-      setError(GENERIC_ERROR)
+    } catch (e) {
+      // 422 : le serveur refuse le mot de passe (ancien incorrect, trop faible ou déjà utilisé).
+      // On n'affiche jamais son message, seulement ce texte fixe.
+      setError(e instanceof ApiError && e.status === 422 ? 'Mot de passe refusé. Vérifiez le mot de passe actuel et les règles indiquées.' : GENERIC_ERROR)
     }
   }
 
@@ -58,8 +60,6 @@ export default function PatientProfilePage() {
             <dd>{profile.name}</dd>
             <dt>{t('Adresse e-mail')}</dt>
             <dd>{profile.email}</dd>
-            <dt>{t('Téléphone')}</dt>
-            <dd>{profile.phone}</dd>
             <dt>{t('Double authentification')}</dt>
             <dd>{profile.mfaEnabled ? t('Activée') : t('Non activée')}</dd>
           </dl>
@@ -82,7 +82,7 @@ export default function PatientProfilePage() {
             label="Nouveau mot de passe"
             type="password"
             autoComplete="new-password"
-            hint={t('{n} caractères minimum.', { n: MIN_PASSWORD_LENGTH })}
+            hint={t('{n} caractères minimum, avec majuscule, minuscule, chiffre et symbole', { n: MIN_PASSWORD_LENGTH })}
             value={next}
             onChange={(e) => setNext(e.target.value)}
           />
