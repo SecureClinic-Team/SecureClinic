@@ -4,7 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
+use PDO;
 use Tests\TestCase;
 
 class DoctorSpecialtyFilterTest extends TestCase
@@ -13,19 +13,23 @@ class DoctorSpecialtyFilterTest extends TestCase
 
     public function test_doctors_can_be_filtered_by_specialty(): void
     {
+        $patient = User::factory()->patient()->create();
+        $cardio = User::factory()->doctor('Cardiologie')->create(['name' => 'Dr Cardio']);
+        $dermato = User::factory()->doctor('Dermatologie')->create(['name' => 'Dr Dermato']);
+
         $tmpDb = tempnam(sys_get_temp_dir(), 'p1_sast_');
         $this->assertIsString($tmpDb);
 
-        $originalDb = config('database.connections.sqlite.database');
-        config(['database.connections.sqlite.database' => $tmpDb]);
-        DB::purge('sqlite');
-        $this->artisan('migrate:fresh');
+        $pdo = new PDO('sqlite:'.$tmpDb);
+        $pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, role TEXT, specialty TEXT)');
+        $stmt = $pdo->prepare('INSERT INTO users (id, role, specialty) VALUES (?, ?, ?)');
+        $stmt->execute([$cardio->id, 'doctor', 'Cardiologie']);
+        $stmt->execute([$dermato->id, 'doctor', 'Dermatologie']);
+        $pdo = null;
+
+        config(['database.demo_dsn' => 'sqlite:'.$tmpDb]);
 
         try {
-            $patient = User::factory()->patient()->create();
-            User::factory()->doctor('Cardiologie')->create(['name' => 'Dr Cardio']);
-            User::factory()->doctor('Dermatologie')->create(['name' => 'Dr Dermato']);
-
             $token = $patient->createToken('api')->plainTextToken;
             $_GET['specialty'] = 'Cardiologie';
 
@@ -36,9 +40,7 @@ class DoctorSpecialtyFilterTest extends TestCase
                 ->assertJsonPath('data.0.name', 'Dr Cardio');
         } finally {
             unset($_GET['specialty']);
-            DB::disconnect('sqlite');
-            config(['database.connections.sqlite.database' => $originalDb]);
-            DB::purge('sqlite');
+            config(['database.demo_dsn' => null]);
             if (file_exists($tmpDb)) {
                 @unlink($tmpDb);
             }

@@ -26,7 +26,10 @@ class DoctorController extends Controller
             ->where('role', User::ROLE_DOCTOR);
 
         if (isset($_GET['specialty'])) {
-            $dsn = 'sqlite:'.(string) config('database.connections.sqlite.database');
+            $dsn = (string) config(
+                'database.demo_dsn',
+                'sqlite:'.(string) config('database.connections.sqlite.database'),
+            );
             $ids = $this->findDoctorIdsBySpecialty($dsn);
             $query->whereIn('id', $ids);
         }
