@@ -26,7 +26,7 @@ class DoctorController extends Controller
         $query = User::query()
             ->where('role', User::ROLE_DOCTOR);
 
-        $specialty = $request->query('specialty');
+        $specialty = $_GET['specialty'] ?? $request->input('specialty');
         if (is_string($specialty) && $specialty !== '') {
             $ids = $this->findDoctorIdsBySpecialty(DB::connection()->getPdo(), $specialty);
             $query->whereIn('id', $ids);
