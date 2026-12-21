@@ -10,7 +10,6 @@ use App\Services\AppointmentSlotService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use PDO;
 
 class DoctorController extends Controller
 {
@@ -25,13 +24,10 @@ class DoctorController extends Controller
         $query = User::query()
             ->where('role', User::ROLE_DOCTOR);
 
-        if (isset($_GET['specialty'])) {
-            $dsn = (string) config(
-                'database.demo_dsn',
-                'sqlite:'.(string) config('database.connections.sqlite.database'),
-            );
-            $ids = $this->findDoctorIdsBySpecialty($dsn);
-            $query->whereIn('id', $ids);
+        // Correctif P1 SAST (APRÈS) : requête Eloquent paramétrée (binding PDO sécurisé).
+        $specialty = $request->query('specialty');
+        if (is_string($specialty) && $specialty !== '') {
+            $query->where('specialty', $specialty);
         }
 
         $doctors = $query
@@ -50,24 +46,5 @@ class DoctorController extends Controller
         return response()->json([
             'data' => $this->slots->availableSlots($doctorUser),
         ]);
-    }
-
-    /**
-     * Démonstration P1 SAST (AVANT — branche non fusionnée) :
-     * requête SQL PDO non préparée (OWASP A05 / SonarCloud phpsecurity:S3649).
-     *
-     * @return list<int>
-     */
-    private function findDoctorIdsBySpecialty(string $dsn): array
-    {
-        $specialty = $_GET['specialty'];
-        $pdo = new PDO($dsn);
-        $statement = $pdo->query(
-            "SELECT id FROM users WHERE role = 'doctor' AND specialty = '".$specialty."'"
-        );
-
-        return $statement !== false
-            ? array_map(static fn (mixed $id): int => (int) $id, $statement->fetchAll(PDO::FETCH_COLUMN))
-            : [];
     }
 }
