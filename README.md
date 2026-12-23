@@ -1,319 +1,106 @@
 # SecureClinic
 
-Application de gestion de dossiers médicaux sécurisée.
+SecureClinic est un projet académique de gestion de rendez-vous, de dossiers patients et d’ordonnances. L’application associe une interface web pour les patients et le personnel, une application mobile pour les patients et une API commune. Le projet met en pratique une chaîne DevSecOps, de la revue du code à la livraison sur Azure.
 
-## 📋 État du projet
+[Ouvrir la préproduction](https://secureclinic.northcentralus.cloudapp.azure.com/) · [Contrat d’API](docs/api/contract.md) · [GitHub Actions](https://github.com/SecureClinic-Team/SecureClinic/actions)
 
-| Partie | Responsable | Statut | Documentation |
-|--------|-------------|--------|---------------|
-| **Backend 1** | Noura | ✅ **COMPLET** | [docs/BACKEND1-SYNTHESE.md](docs/BACKEND1-SYNTHESE.md) |
-| Backend 2 | Bachir | 🔄 En cours | - |
-| Web (React) | Mohammed | ⏳ À venir | - |
-| Mobile (Expo) | Imane | ⏳ À venir | - |
-| Infrastructure | Mouad | ⏳ À venir | - |
+## Fonctionnalités
 
----
+| Rôle | Parcours principaux |
+| --- | --- |
+| Patient | Créer un compte, réserver un créneau, consulter ses dossiers et télécharger ses ordonnances. |
+| Médecin | Consulter son agenda, suivre ses patients et ajouter des dossiers ou des ordonnances dans le cadre de la relation de soin. |
+| Secrétariat | Consulter et gérer les rendez-vous du personnel. |
+| Administration | Gérer les comptes, consulter les indicateurs de sécurité et le journal des accès médicaux. |
 
-## 🚀 Backend 1 - Authentification (Noura) ✅
+Le personnel configure l’authentification à deux facteurs (TOTP) à la première connexion. La préproduction sert aux démonstrations avec des données fictives.
 
-### Fonctionnalités complètes
+## Architecture
 
-- ✅ **Inscription sécurisée** (patients uniquement)
-  - Validation stricte (email RFC+DNS, password 12+ chars)
-  - Rate limiting 3/min
-  - Argon2id pour hachage
-
-- ✅ **Connexion avec MFA**
-  - TOTP selon RFC 6238
-  - MFA **obligatoire** pour le personnel (médecins, secrétaires, admins)
-  - MFA **optionnel** pour les patients
-  - Compatible Google Authenticator, Authy
-
-- ✅ **Verrouillage automatique**
-  - 5 échecs → 15 minutes de verrouillage
-  - Messages d'erreur génériques (pas de fuite d'info)
-
-- ✅ **Système de rôles**
-  - 4 rôles : patient, doctor, secretary, admin
-  - Autorisation côté serveur
-
-- ✅ **Journal d'audit complet**
-  - 17 types d'événements tracés
-  - Contexte : IP, User-Agent, URL
-  - Sanitization des valeurs sensibles
-
-- ✅ **API d'administration**
-  - CRUD utilisateurs
-  - Déverrouillage de comptes
-  - Réinitialisation de mots de passe
-  - Gestion MFA
-
-### Métriques
-
-- **97 tests automatisés** (100% verts)
-- **32 fichiers** créés/modifiés
-- **10 documents** de documentation
-- **19 endpoints** API
-- **Production-ready**
-
-### Documentation
-
-📚 **[Commencez ici : GUIDE-DEMARRAGE-BACKEND1.md](docs/GUIDE-DEMARRAGE-BACKEND1.md)**
-
-Autres documents :
-- [BACKEND1-SYNTHESE.md](docs/BACKEND1-SYNTHESE.md) - Vue d'ensemble complète
-- [systeme-roles.md](docs/systeme-roles.md) - Rôles et autorisation
-- [API-inscription.md](docs/API-inscription.md) - API d'inscription
-- [MFA-TOTP.md](docs/MFA-TOTP.md) - Authentification MFA
-- [journal-audit.md](docs/journal-audit.md) - Journal d'audit
-- [P2-DAST-ZAP.md](docs/P2-DAST-ZAP.md) - Tests DAST
-- [P3-tests-securite.md](docs/P3-tests-securite.md) - Tests de sécurité
-
-### Quick Start
-
-```bash
-# Installation
-cd backend
-.\setup-dev.ps1    # Windows
-# ou
-bash setup-dev.sh  # Linux/Mac
-
-# Tests
-php artisan test
-
-# Lancement
-php artisan serve
+```mermaid
+flowchart LR
+    Web["Navigateur"] --> N["Nginx · interface React et proxy API"]
+    Mobile["Client patient · Expo"] -->|HTTPS| N
+    N -->|FastCGI · réseau app| API["Laravel · PHP-FPM"]
+    API -->|SQL · réseau db| DB[("PostgreSQL")]
+    API --> Docs[("Volume privé des ordonnances")]
+    N -->|Événements HTTP normalisés| Exporter["Exporteur Nginx"]
+    Exporter -->|Collecte des métriques| Prom["Prometheus"]
+    Prom --> AM["Alertmanager"]
+    Grafana["Grafana"] -->|Requêtes de métriques| Prom
 ```
 
----
+Docker Compose sépare les réseaux de l’application, de la base et de la supervision. PostgreSQL et Grafana restent privés en préproduction.
 
-## 🔄 Backend 2 - Dossiers médicaux (Bachir)
+## Démarrer en local
 
-### À implémenter
+Prérequis · Git, Docker et le plugin Docker Compose v2.
 
-- Gestion des rendez-vous
-- Dossiers médicaux des patients
-- Ordonnances (PDF)
-- Chiffrement des dossiers sensibles
-
-### Points d'intégration avec Backend 1
-
-- ✅ Utiliser l'authentification Sanctum existante
-- ✅ Intégrer le journal d'audit pour tracer les accès aux dossiers
-- ✅ Respecter les autorisations par rôle
-
-### Point bloquant
-
-⚠️ **PR #37** : Conflit sur `.github/workflows/ci.yml` avec main (à résoudre)
-
----
-
-## 🌐 Web (React) - Mohammed
-
-### À implémenter
-
-- Écrans : patient, médecin, secrétaire, admin
-- Formulaire d'inscription/connexion
-- Affichage du QR code MFA
-- Gestion des rendez-vous
-- Visualisation des dossiers
-
-### Points d'intégration avec Backend 1
-
-- Endpoints API disponibles (voir [docs/GUIDE-DEMARRAGE-BACKEND1.md](docs/GUIDE-DEMARRAGE-BACKEND1.md))
-- Tokens Sanctum (Bearer)
-- Cookies HttpOnly/Secure recommandés
-
----
-
-## 📱 Mobile (Expo) - Imane
-
-### À implémenter
-
-- Connexion patient
-- Visualisation des rendez-vous
-- Accès au dossier médical
-- Notifications push
-
-### Points d'intégration avec Backend 1
-
-- Endpoints API disponibles
-- Tokens à stocker dans SecureStore (Expo)
-- Support MFA avec QR code
-
----
-
-## 🛠️ Infrastructure (Mouad)
-
-### À implémenter
-
-- Configuration Docker Compose
-- Configuration Nginx
-  - En-têtes de sécurité (voir [docs/P2-DAST-ZAP.md](docs/P2-DAST-ZAP.md))
-  - TLS/HTTPS
-  - Rate limiting
-- Configuration PostgreSQL production
-- Monitoring et logs
-
----
-
-## 🔐 Sécurité
-
-### Conformité OWASP
-
-Le Backend 1 protège contre :
-- **API2:2023** - Broken Authentication
-- **API4:2023** - Unrestricted Resource Access
-- **API5:2023** - Broken Function Level Authorization
-- **API8:2023** - Security Misconfiguration
-
-### Tests de sécurité
-
-- ✅ Larastan (PHPStan niveau 5)
-- ✅ OWASP ZAP (DAST)
-- ✅ SonarQube configuré
-- ✅ 97 tests automatisés
-
----
-
-## 🗂️ Structure du projet
-
-```
-SecureClinic/
-├── backend/                # Backend Laravel (API REST)
-│   ├── app/
-│   │   ├── Enums/         # UserRole
-│   │   ├── Http/Controllers/Api/
-│   │   ├── Models/        # User, AuditLog
-│   │   └── Services/      # TotpService, AuditService
-│   ├── database/
-│   │   ├── migrations/
-│   │   └── seeders/
-│   ├── tests/             # 97 tests
-│   ├── setup-dev.ps1      # Script setup Windows
-│   └── setup-dev.sh       # Script setup Linux/Mac
-├── frontend/              # (À venir - Mohammed)
-├── mobile/                # (À venir - Imane)
-├── docs/                  # Documentation complète
-│   ├── README.md          # Index documentation
-│   ├── GUIDE-DEMARRAGE-BACKEND1.md  # ⭐ START HERE
-│   ├── BACKEND1-SYNTHESE.md
-│   └── ...                # 10 documents au total
-├── .github/
-│   └── workflows/
-│       └── ci.yml         # Pipeline CI/CD
-├── docker-compose.yml     # (À configurer - Mouad)
-└── README.md              # Ce fichier
+```sh
+git clone https://github.com/SecureClinic-Team/SecureClinic.git
+cd SecureClinic
+cp .env.example .env
 ```
 
----
+Dans `.env`, générez une clé Laravel et des mots de passe distincts pour PostgreSQL et Grafana. Le [guide Docker](docs/infra/README.md#démarrage) détaille la génération des valeurs, y compris sous PowerShell. Pour copier le fichier sous Windows, utilisez `Copy-Item .env.example .env`.
 
-## 🧪 Tests
-
-### Backend 1
-
-```bash
-cd backend
-
-# Tous les tests (97 tests)
-php artisan test
-
-# Tests avec coverage
-php artisan test --coverage
-
-# Analyse statique
-composer analyse
+```sh
+docker compose config --quiet
+docker compose up -d --build --wait
+docker compose ps -a
 ```
 
----
+Ouvrez [l’application locale](http://127.0.0.1:8080) et vérifiez [l’état de l’API](http://127.0.0.1:8080/api/health). Avec `APP_ENV=local`, les comptes de démonstration peuvent être créés par `docker compose exec backend php artisan db:seed`. Ils sont définis dans le [seeder local](backend/database/seeders/DatabaseSeeder.php).
 
-## 🚀 Déploiement
-
-### Développement local
-
-#### Backend
-```bash
-cd backend
-.\setup-dev.ps1    # Windows
-bash setup-dev.sh  # Linux/Mac
-php artisan serve  # http://localhost:8000
+```sh
+docker compose down
 ```
 
-#### Docker Compose (à venir)
-```bash
-docker compose up -d
+Cette commande arrête la pile et conserve les volumes.
+
+### Client mobile
+
+Dans `mobile/`, copiez `.env.example` vers `.env`, puis renseignez `EXPO_PUBLIC_API_URL`. Utilisez l’origine HTTPS de préproduction ou l’adresse d’une pile locale accessible par l’appareil. La valeur `10.0.2.2` de l’exemple correspond à l’émulateur Android.
+
+```sh
+cd mobile
+npm ci
+npm start
 ```
 
-### Production
+## Tests et sécurité
 
-Voir documentation infrastructure (Mouad).
+| Périmètre | Commandes |
+| --- | --- |
+| Backend · `backend/` | `composer install`, puis `php artisan test` |
+| Web · `frontend/` | `npm ci`, puis `npm run lint`, `npm test` et `npm run build` |
+| Mobile · `mobile/` | `npm ci`, puis `npm run lint`, `npm test` et `npm run typecheck` |
+| Exporteur Nginx · racine | `node --test monitoring/nginx-exporter/server.test.js` |
 
----
+- **Accès et données** · contrôles par rôle et par ressource, MFA du personnel, journalisation des accès, dossiers et PDF chiffrés.
+- **Contrôles automatisés** · Gitleaks, Larastan, SonarQube, audits de dépendances, Trivy, Hadolint et OWASP ZAP.
+- **Livraison** · la répétition P10 attend les contrôles du même commit et valide le démarrage, le web et l’API en HTTPS ainsi que les migrations. Le workflow Azure publie ensuite les images dans un registre privé et la VM les récupère par empreinte. Terraform décrit l’infrastructure et GitHub se connecte à Azure via OIDC.
 
-## 📚 Documentation
+## Documentation
 
-### Pour commencer
+| Sujet | Référence |
+| --- | --- |
+| Environnement local | [Docker, configuration et TLS](docs/infra/README.md) |
+| API et autorisations | [Contrat d’API](docs/api/contract.md), [rôles](docs/systeme-roles.md), [MFA](docs/MFA-TOTP.md) |
+| Sécurité | [Modèle de menaces STRIDE](docs/security/P07.md), [matrice OWASP](docs/security/owasp-matrix.md), [journal d’audit](docs/journal-audit.md) |
+| CI/CD et Azure | [Guide CI](docs/ci/README.md), [Terraform Azure](infra/terraform/azure/README.md), [livraison staging](infra/terraform/azure/DELIVERY.md) |
+| Supervision | [Prometheus, Grafana et Alertmanager](monitoring/README.md) |
 
-1. **[docs/GUIDE-DEMARRAGE-BACKEND1.md](docs/GUIDE-DEMARRAGE-BACKEND1.md)** ⭐
-   - Installation et configuration
-   - Exemples d'utilisation de l'API
-   - Dépannage
+Toute contribution à `main` passe par une pull request, une revue et les contrôles requis. Voir [la protection de la branche](docs/ci/main-protection.md).
 
-2. **[docs/README.md](docs/README.md)**
-   - Index de toute la documentation
+## Équipe
 
-### Pour l'équipe
+- **Noura Lamzara** · authentification, MFA et audit.
+- **Bachir Kassimoune** · API clinique et analyses de sécurité.
+- **Mohammed Handache** · interface web et intégration continue.
+- **Imane Irafan** · application mobile, supervision et collaboration.
+- **Mouad Modnibi** · infrastructure, modélisation des menaces et livraison Azure.
 
-- **Bachir (Backend 2)** : Voir [docs/journal-audit.md](docs/journal-audit.md) pour intégrer l'audit
-- **Mohammed (Web)** : Voir [docs/GUIDE-DEMARRAGE-BACKEND1.md](docs/GUIDE-DEMARRAGE-BACKEND1.md) pour les endpoints API
-- **Imane (Mobile)** : Voir [docs/MFA-TOTP.md](docs/MFA-TOTP.md) pour l'intégration MFA
-- **Mouad (Infra)** : Voir [docs/P2-DAST-ZAP.md](docs/P2-DAST-ZAP.md) pour les en-têtes Nginx
+## Licence
 
----
-
-## 👥 Équipe
-
-| Nom | Partie | Contact |
-|-----|--------|---------|
-| Noura | Backend 1 (Authentification) | ✅ Disponible |
-| Bachir | Backend 2 (Dossiers médicaux) | - |
-| Mohammed | Web (React) | - |
-| Imane | Mobile (Expo) | - |
-| Mouad | Infrastructure | - |
-
----
-
-## 📝 Changelog
-
-Voir [CHANGELOG-BACKEND1.md](CHANGELOG-BACKEND1.md) pour l'historique détaillé des modifications.
-
----
-
-## 📄 Licence
-
-Projet académique - Tous droits réservés
-
----
-
-## 🎯 Prochaines étapes
-
-### Immédiat
-
-1. **Bachir** : Résoudre conflit PR #37 sur ci.yml
-2. **Bachir** : Continuer Backend 2 (utiliser authentification Backend 1)
-3. **Mouad** : Préparer environnement Docker Compose
-4. **Mohammed** : Préparer structure frontend React
-5. **Imane** : Préparer structure mobile Expo
-
-### Court terme
-
-1. Intégration Backend 1 ↔ Backend 2
-2. Développement des interfaces Web et Mobile
-3. Configuration infrastructure production
-4. Tests d'intégration complets
-
----
-
-**Statut global : 🟢 Backend 1 complet, Backend 2 en cours**
-
-**Dernière mise à jour : 15 décembre 2026**
+Projet académique. Tous droits réservés.
